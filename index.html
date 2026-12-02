@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c5">
+<meta name="wwd-standalone" content="c6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c5"></script>
+<script src="config.js?v=c6"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -70,6 +70,7 @@
   .types { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 0; }
   .types button { min-height:40px; border:1px solid var(--line); border-radius:10px; background:#f7f9fb; color:#33475b; font:inherit; font-size:15px; font-weight:800; }
   .types button.on { background:#33475b; border-color:#33475b; color:#fff; }
+  .types.gender { margin-top:0; }
   button.big { border:0; font-family:inherit; width:100%; font-size:20px; padding:10px 8px; }
   button.big span { white-space:nowrap; }
   .big.b-scan { background:var(--brand); }
@@ -82,7 +83,10 @@
   .scan { position:fixed; inset:0; z-index:60; background:#0d1b2a; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px)); }
   .scan[hidden] { display:none; }
   .scan h2 { margin:0 0 14px; font-size:19px; }
-  .scan-stage { position:relative; width:220px; height:286px; }
+  .scan { --sw:min(300px, 80vw, calc(55vh * 0.7692)); }   /* c6：相框比 c5 大約 36%（300px 寬，手機小螢幕自動縮到放得下） */
+  .scan-stage { position:relative; width:var(--sw); height:calc(var(--sw) * 1.3); }
+  .scan-stage { border-radius:20px; background:rgba(255,255,255,.06); overflow:hidden; }
+  .scan-cartoon { position:absolute; inset:0; width:100%; height:100%; }
   .scan-face { position:absolute; inset:0; width:100%; height:100%; }
   .scan-face ellipse { fill:none; stroke:rgba(255,255,255,.55); stroke-width:3; stroke-dasharray:6 6; }
   .scan-face path { fill:none; stroke:#5fb3ff; stroke-width:5; stroke-linecap:round; }
@@ -92,7 +96,7 @@
   @keyframes scanmove { from { top:8%; } to { top:90%; } }
   @media (prefers-reduced-motion: reduce) { .scan-line { animation-duration:3s; } }
   .scan-hint { min-height:34px; margin:18px 0 6px; font-size:24px; font-weight:800; text-align:center; }
-  .scan-bar { width:220px; height:6px; border-radius:6px; background:rgba(255,255,255,.18); overflow:hidden; }
+  .scan-bar { width:var(--sw); height:6px; border-radius:6px; background:rgba(255,255,255,.18); overflow:hidden; }
   .scan-bar i { display:block; height:100%; width:0; background:#5be08a; transition:width .2s; }
   .scan .sub { color:#b8c7d6; text-align:center; max-width:300px; }
   .scan .btn.sec { max-width:300px; }
@@ -139,7 +143,7 @@
     <h2 data-i18n="setupTitle">第一次使用：設定</h2>
     <div class="consent" id="consent">
       <p data-i18n="consent1">打卡時用前鏡頭（自研掃描或自拍）或 iPhone Face ID 確認本人，比對只在這支手機上做。臉部資料只存在這支手機，照片和臉部資料都不會上傳。</p>
-      <p data-i18n="consent2">位置也只在這支手機上確認，座標不會上傳。伺服器只記錄你的姓名、工號、店別和打卡時間。</p>
+      <p data-i18n="consent2">位置也只在這支手機上確認，座標不會上傳。伺服器只記錄你的姓名、工號、性別、店別和打卡時間。</p>
       <label><input type="checkbox" id="consent-check"> <span data-i18n="consentAgree">我已了解並同意</span></label>
     </div>
     <div class="row2">
@@ -148,6 +152,12 @@
     </div>
     <label class="f" for="emp-id" data-i18n="empId">工號</label>
     <input type="text" id="emp-id" maxlength="40" autocomplete="off">
+    <label class="f" id="gender-label" data-i18n="gender">性別</label>
+    <div class="types gender" id="gender-group" role="radiogroup" aria-labelledby="gender-label">
+      <button type="button" id="gender-m" data-gender="M" role="radio" aria-checked="false" data-i18n="genderM">男</button>
+      <button type="button" id="gender-f" data-gender="F" role="radio" aria-checked="false" data-i18n="genderF">女</button>
+    </div>
+    <p class="sub" data-i18n="genderNote">性別只用來選擇臉部掃描畫面裡的卡通臉。</p>
     <label class="f" for="lang-select" data-i18n="language">語言</label>
     <select id="lang-select">
       <option value="zh">中文</option>
@@ -182,10 +192,11 @@
 
   <p class="status" id="status" role="status" aria-live="polite"></p>
 </main>
-<footer id="appVersion">版本 c5 · 2026-12-02</footer>
+<footer id="appVersion">版本 c6 · 2026-12-02</footer>
 <div class="scan" id="scan-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="scan-title">
   <h2 id="scan-title" data-i18n="scanTitle">臉部掃描</h2>
   <div class="scan-stage" aria-hidden="true">
+    <canvas class="scan-cartoon" id="scan-cartoon" width="900" height="1170"></canvas>
     <svg class="scan-face" viewBox="0 0 220 286">
       <ellipse cx="110" cy="143" rx="86" ry="116"/>
       <path d="M14 46 V14 H46 M174 14 H206 V46 M206 240 V272 H174 M46 272 H14 V240"/>
@@ -280,8 +291,9 @@
       title: '五味鼎 員工打卡', badStoreTitle: 'QR 碼不正確', badStoreText: '請掃描店裡張貼的打卡 QR 碼再打開。',
       setupTitle: '第一次使用：設定',
       consent1: '打卡時用前鏡頭（自研掃描或自拍）或 iPhone Face ID 確認本人，比對只在這支手機上做。臉部資料只存在這支手機，照片和臉部資料都不會上傳。',
-      consent2: '位置也只在這支手機上確認，座標不會上傳。伺服器只記錄你的姓名、工號、店別和打卡時間。',
+      consent2: '位置也只在這支手機上確認，座標不會上傳。伺服器只記錄你的姓名、工號、性別、店別和打卡時間。',
       consentAgree: '我已了解並同意', firstName: '名字', lastName: '姓氏', empId: '工號', language: '語言',
+      gender: '性別', genderM: '男', genderF: '女', genderNote: '性別只用來選擇臉部掃描畫面裡的卡通臉。', needGender: '請選擇性別（男或女）。',
       clockIn: '上班打卡', clockOut: '下班打卡', reenroll: '重新設定這支手機',
       hello: '{name}（工號 {id}）', faceOnPhone: '設定時間 {t}。臉部特徵和 Face ID 金鑰只在這支手機。',
       modelLoading: '正在載入臉部辨識（第一次較久，之後會快取）…', modelReady: '臉部辨識已就緒（只在這支手機上執行）。',
@@ -314,8 +326,8 @@
       mScan: '自研掃描', mFaceId: 'iPhone Face ID', 
       faceidNotSupported: '這支手機或瀏覽器不支援 Face ID 驗證（需要 iPhone Safari 並開啟 Face ID）。',
       scanTitle: '臉部掃描', scanPrivacy: '不顯示鏡頭畫面、不拍照、不存圖片；只在這支手機上計算。',
-      hintStart: '正在開啟鏡頭…', hintNone: '請把臉對準框框', hintMany: '畫面裡不只一個人', hintLeft: '請靠左', hintRight: '請靠右',
-      hintUp: '請靠上', hintDown: '請靠下', hintCloser: '請靠近', hintFarther: '請遠一點', hintHold: '請保持不動', hintOk: '很好，保持不動…',
+      hintStart: '正在開啟鏡頭…', hintNone: '找不到臉，請把臉移到框內', hintMany: '畫面裡不只一個人', hintLeft: '請靠左', hintRight: '請靠右',
+      hintUp: '請靠上', hintDown: '請靠下', hintCloser: '請靠近', hintFarther: '請退後一點', hintHold: '請保持不動', hintOk: '位置剛好，請保持不動…',
       notMe: '掃描不對，人不是本人', notMeSub: '沒有打卡（差異 {d}，需 ≤ {t}）。請本人再掃一次。',
       scanUnsupported: '這個瀏覽器不能直接開鏡頭掃描。請改用下面的自拍打卡。',
       scanBlocked: '無法開啟鏡頭：這個網頁放在 Google 的框架裡，框架可能不允許使用鏡頭，也可能剛剛按了「不允許」。請改用下面的自拍打卡。',
@@ -341,8 +353,9 @@
       title: 'Wu Wei Din Clock-in', badStoreTitle: 'Wrong QR code', badStoreText: 'Please scan the clock-in QR code posted in the store.',
       setupTitle: 'First-time setup',
       consent1: 'To clock in, the front camera (custom scan or selfie) or iPhone Face ID confirms it is you, and matching happens on this phone only. Your face data stays on this phone; no photo or face data is uploaded.',
-      consent2: 'Your location is also checked on this phone only; coordinates are not uploaded. The server only records your name, employee ID, store and punch time.',
+      consent2: 'Your location is also checked on this phone only; coordinates are not uploaded. The server only records your name, employee ID, gender, store and punch time.',
       consentAgree: 'I understand and agree', firstName: 'First name', lastName: 'Last name', empId: 'Employee ID', language: 'Language',
+      gender: 'Gender', genderM: 'Male', genderF: 'Female', genderNote: 'Gender is only used to pick the cartoon face on the face-scan screen.', needGender: 'Please choose Male or Female.',
       clockIn: 'Check in', clockOut: 'Check out', reenroll: 'Reset this phone',
       hello: '{name} (ID {id})', faceOnPhone: 'Set up {t}. Face features and the Face ID key stay on this phone.',
       modelLoading: 'Loading face recognition (slow the first time, cached after)…', modelReady: 'Face recognition ready (runs on this phone only).',
@@ -375,8 +388,8 @@
       mScan: 'Custom scan', mFaceId: 'iPhone Face ID', 
       faceidNotSupported: 'This phone or browser does not support Face ID verification (needs iPhone Safari with Face ID on).',
       scanTitle: 'Face scan', scanPrivacy: 'No camera picture is shown, no photo is taken or saved; everything runs on this phone.',
-      hintStart: 'Turning on the camera…', hintNone: 'Put your face in the frame', hintMany: 'More than one person', hintLeft: 'Move left', hintRight: 'Move right',
-      hintUp: 'Move up', hintDown: 'Move down', hintCloser: 'Move closer', hintFarther: 'Move back a little', hintHold: 'Hold still', hintOk: 'Good, hold still…',
+      hintStart: 'Turning on the camera…', hintNone: 'No face found. Move your face into the frame', hintMany: 'More than one person', hintLeft: 'Move left', hintRight: 'Move right',
+      hintUp: 'Move up', hintDown: 'Move down', hintCloser: 'Move closer', hintFarther: 'Move back a little', hintHold: 'Hold still', hintOk: 'Position is good, hold still…',
       notMe: 'Scan failed, not the registered person', notMeSub: 'Not clocked (distance {d}, needs ≤ {t}). The registered person should scan again.',
       scanUnsupported: 'This browser cannot open the camera for scanning. Please use the selfie option below.',
       scanBlocked: 'Cannot open the camera: this page runs inside a Google frame that may not allow the camera, or "Don\'t Allow" was tapped. Please use the selfie option below.',
@@ -402,8 +415,9 @@
       title: 'Wu Wei Din Registro de asistencia', badStoreTitle: 'Código QR incorrecto', badStoreText: 'Escanee el código QR de asistencia que está en la tienda.',
       setupTitle: 'Configuración inicial',
       consent1: 'Para marcar, la cámara frontal (escaneo propio o selfie) o Face ID del iPhone confirma que es usted, y la comparación se hace solo en este teléfono. Los datos de su cara se quedan en este teléfono; no se sube ninguna foto ni dato facial.',
-      consent2: 'La ubicación también se revisa solo en este teléfono; no se suben coordenadas. El servidor solo guarda su nombre, número de empleado, tienda y hora.',
+      consent2: 'La ubicación también se revisa solo en este teléfono; no se suben coordenadas. El servidor solo guarda su nombre, número de empleado, género, tienda y hora.',
       consentAgree: 'Entiendo y acepto', firstName: 'Nombre', lastName: 'Apellido', empId: 'Número de empleado', language: 'Idioma',
+      gender: 'Género', genderM: 'Hombre', genderF: 'Mujer', genderNote: 'El género solo sirve para elegir la cara de dibujo en la pantalla de escaneo facial.', needGender: 'Elija Hombre o Mujer.',
       clockIn: 'Entrada', clockOut: 'Salida', reenroll: 'Restablecer este teléfono',
       hello: '{name} (N.º {id})', faceOnPhone: 'Configurado {t}. Los rasgos faciales y la llave de Face ID quedan en este teléfono.',
       modelLoading: 'Cargando reconocimiento facial (la primera vez tarda más)…', modelReady: 'Reconocimiento facial listo (solo en este teléfono).',
@@ -436,8 +450,8 @@
       mScan: 'Escaneo propio', mFaceId: 'iPhone Face ID', 
       faceidNotSupported: 'Este teléfono o navegador no admite la verificación con Face ID (necesita Safari en iPhone con Face ID activado).',
       scanTitle: 'Escaneo facial', scanPrivacy: 'No se muestra la cámara, no se toma ni se guarda ninguna foto; todo se calcula en este teléfono.',
-      hintStart: 'Encendiendo la cámara…', hintNone: 'Ponga la cara dentro del marco', hintMany: 'Hay más de una persona', hintLeft: 'Muévase a la izquierda', hintRight: 'Muévase a la derecha',
-      hintUp: 'Muévase hacia arriba', hintDown: 'Muévase hacia abajo', hintCloser: 'Acérquese', hintFarther: 'Aléjese un poco', hintHold: 'No se mueva', hintOk: 'Bien, no se mueva…',
+      hintStart: 'Encendiendo la cámara…', hintNone: 'No se ve la cara. Póngala dentro del marco', hintMany: 'Hay más de una persona', hintLeft: 'Muévase a la izquierda', hintRight: 'Muévase a la derecha',
+      hintUp: 'Muévase hacia arriba', hintDown: 'Muévase hacia abajo', hintCloser: 'Acérquese', hintFarther: 'Aléjese un poco', hintHold: 'No se mueva', hintOk: 'Posición correcta, no se mueva…',
       notMe: 'Escaneo fallido, no es la persona registrada', notMeSub: 'No se marcó (distancia {d}, debe ser ≤ {t}). La persona registrada debe escanear otra vez.',
       scanUnsupported: 'Este navegador no puede abrir la cámara para escanear. Use la opción de selfie de abajo.',
       scanBlocked: 'No se pudo abrir la cámara: esta página está dentro de un marco de Google que quizá no permite la cámara, o se tocó "No permitir". Use la opción de selfie de abajo.',
@@ -545,12 +559,13 @@
     if (tt) o.testToken = String(tt);
     return o;
   }
-  /** 送到伺服器的登錄內容：只有姓名、工號、語言。 */
+  /** 送到伺服器的登錄內容：姓名、工號、語言、性別（c6）。 */
   function buildEmployeePayload(profile, storeId, action, tt) {
     var o = {
       store: String(storeId || ''), employeeId: profile.employeeId, firstName: profile.firstName, lastName: profile.lastName,
       lang: profile.lang, action: action === 'reenroll' ? 'reenroll' : 'new', device: deviceNote()
     };
+    if (profile.gender === 'M' || profile.gender === 'F') o.gender = profile.gender;
     if (tt) o.testToken = String(tt);
     return o;
   }
@@ -731,6 +746,81 @@
   }
   var HINT_KEYS = { start: 'hintStart', none: 'hintNone', many: 'hintMany', left: 'hintLeft', right: 'hintRight', up: 'hintUp', down: 'hintDown',
     closer: 'hintCloser', farther: 'hintFarther', hold: 'hintHold', ok: 'hintOk' };
+  // ---------- c6：卡通臉（取代鏡頭畫面；只用臉框的位置和大小，不畫任何鏡頭影像）----------
+  /** 臉框 → 卡通臉在相框（220×286）裡的位置。左右鏡像（像照鏡子：人往左，卡通臉也往左）。回傳 null = 沒有單一臉。 */
+  var CARTOON = { W: 220, H: 286, midSizeW: 128, ease: 0.35 };
+  function cartoonTarget(det) {
+    if (!det || det.count !== 1 || !det.box || !det.w || !det.h) return null;
+    var b = det.box, k = (CARTOON.midSizeW / ((SCAN.minSize + SCAN.maxSize) / 2)) / det.w;   // 每個鏡頭像素對應多少相框像素（x、y 同一個比例，臉不會變形）
+    var w = b.width * k, h = Math.max(w * 1.0, Math.min(w * 1.4, b.height * k));
+    var cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+    return { x: CARTOON.W / 2 + (det.w / 2 - cx) * k, y: CARTOON.H / 2 + (SCAN.targetY * det.h - cy) * k, w: w, h: h };
+  }
+  var cartoon = { cur: null, tgt: null, good: false, raf: 0 };
+  function setCartoon(det, hint) {
+    cartoon.tgt = (hint === 'none' || hint === 'start' || hint === 'many') ? null : cartoonTarget(det);
+    cartoon.good = hint === 'ok' || hint === 'hold';
+    cartoon.goodExact = hint === 'ok';
+    if (!cartoon.tgt) cartoon.cur = null;
+    else if (!cartoon.cur || reducedMotion()) cartoon.cur = { x: cartoon.tgt.x, y: cartoon.tgt.y, w: cartoon.tgt.w, h: cartoon.tgt.h };
+    startCartoonLoop();
+  }
+  function reducedMotion() { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+  function startCartoonLoop() {
+    if (cartoon.raf) return;
+    var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 33); };
+    (function frame() {
+      cartoon.raf = 0;
+      if ($('scan-overlay').hidden) { cartoon.cur = cartoon.tgt = null; return; }
+      var c = cartoon.cur, g = cartoon.tgt;
+      if (c && g) { ['x', 'y', 'w', 'h'].forEach(function (k) { c[k] += (g[k] - c[k]) * CARTOON.ease; }); }
+      drawCartoon($('scan-cartoon'), c, cartoon.good, cartoonGender());
+      cartoon.raf = raf(frame);
+    })();
+  }
+  /** 畫一張簡單的卡通臉：臉型、眉毛、眼睛（瞳孔看向框中央）、鼻子、嘴巴。f = 位置剛好時嘴巴笑開、臉變綠。 */
+  function drawCartoon(cv, f, good, gender) {
+    if (!cv || !cv.getContext) return;
+    var g = cv.getContext('2d'); if (!g) return;
+    var sx = cv.width / CARTOON.W, sy = cv.height / CARTOON.H;
+    g.setTransform(sx, 0, 0, sy, 0, 0);
+    g.clearRect(0, 0, CARTOON.W, CARTOON.H);
+    if (!f) return;
+    var w = f.w, h = f.h, rx = w / 2, ry = h / 2, lw = Math.max(2, w * 0.035);
+    g.save(); g.translate(f.x, f.y); g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = lw;
+    var ink = good ? '#14532d' : '#3b2a1a', hair = gender === 'F' ? '#7a4a24' : '#4a3426';
+    if (gender === 'F') {   // 女：長髮（畫在臉後面）
+      g.beginPath(); g.moveTo(-rx * 1.12, -ry * 0.1); g.bezierCurveTo(-rx * 1.3, ry * 0.9, -rx * 1.0, ry * 1.25, -rx * 0.62, ry * 1.18);
+      g.lineTo(rx * 0.62, ry * 1.18); g.bezierCurveTo(rx * 1.0, ry * 1.25, rx * 1.3, ry * 0.9, rx * 1.12, -ry * 0.1);
+      g.ellipse(0, -ry * 0.08, rx * 1.12, ry * 1.08, 0, 0, Math.PI, true); g.closePath(); g.fillStyle = hair; g.fill();
+    }
+    g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);   // 臉
+    g.fillStyle = good ? '#bff0c9' : '#ffd9a8'; g.fill(); g.strokeStyle = good ? '#2fbf62' : '#c98a4b'; g.lineWidth = lw * 1.4; g.stroke(); g.lineWidth = lw;
+    if (gender === 'M' || gender === 'F') {   // 瀏海：男＝短髮、旁分；女＝中分長瀏海
+      g.beginPath(); g.moveTo(-rx * 1.02, -ry * 0.12); g.ellipse(0, -ry * 0.06, rx * 1.04, ry * 1.04, 0, Math.PI, Math.PI * 2);
+      if (gender === 'M') { g.lineTo(rx * 0.98, -ry * 0.3); g.quadraticCurveTo(rx * 0.75, -ry * 0.62, rx * 0.15, -ry * 0.7); g.quadraticCurveTo(-rx * 0.5, -ry * 0.78, -rx * 0.98, -ry * 0.3); }
+      else { g.lineTo(rx * 1.0, ry * 0.25); g.quadraticCurveTo(rx * 0.7, -ry * 0.55, 0, -ry * 0.72); g.quadraticCurveTo(-rx * 0.7, -ry * 0.55, -rx * 1.0, ry * 0.25); }
+      g.closePath(); g.fillStyle = hair; g.fill();
+      if (gender === 'F') {   // 蝴蝶結
+        g.beginPath(); g.moveTo(rx * 0.55, -ry * 0.86); g.lineTo(rx * 0.95, -ry * 1.0); g.lineTo(rx * 0.95, -ry * 0.66); g.closePath();
+        g.moveTo(rx * 0.55, -ry * 0.86); g.lineTo(rx * 0.15, -ry * 1.0); g.lineTo(rx * 0.15, -ry * 0.66); g.closePath(); g.fillStyle = good ? '#2fbf62' : '#ff6f91'; g.fill(); g.lineWidth = lw * 0.6; g.strokeStyle = ink; g.stroke(); g.lineWidth = lw;
+      }
+    }
+    var ex = rx * 0.40, ey = -ry * 0.12, er = rx * 0.17;
+    [-1, 1].forEach(function (s) {
+      g.beginPath(); g.ellipse(s * ex, ey, er, er * 1.15, 0, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = ink; g.stroke();   // 眼白
+      g.beginPath(); g.arc(s * ex - s * er * 0.25, ey + er * 0.1, er * 0.5, 0, Math.PI * 2); g.fillStyle = ink; g.fill();                        // 瞳孔（微微看向中央）
+      if (gender === 'F') { g.beginPath(); g.moveTo(s * ex + s * er * 0.9, ey - er * 0.5); g.lineTo(s * ex + s * er * 1.55, ey - er * 0.95); g.moveTo(s * ex + s * er * 1.0, ey); g.lineTo(s * ex + s * er * 1.7, ey - er * 0.2); g.strokeStyle = ink; g.stroke(); }   // 睫毛
+      g.beginPath(); g.moveTo(s * ex - er * 1.1, ey - er * 1.9); g.quadraticCurveTo(s * ex, ey - er * 2.5, s * ex + er * 1.1, ey - er * 1.9); g.strokeStyle = ink; g.stroke();   // 眉毛
+    });
+    g.beginPath(); g.moveTo(0, ry * 0.02); g.quadraticCurveTo(rx * 0.14, ry * 0.2, 0, ry * 0.26); g.strokeStyle = ink; g.stroke();   // 鼻子
+    g.beginPath();                                                                                                                   // 嘴巴
+    if (good) { g.moveTo(-rx * 0.34, ry * 0.46); g.quadraticCurveTo(0, ry * 0.8, rx * 0.34, ry * 0.46); g.closePath(); g.fillStyle = '#fff'; g.fill(); }
+    else { g.moveTo(-rx * 0.26, ry * 0.52); g.quadraticCurveTo(0, ry * 0.62, rx * 0.26, ry * 0.52); }
+    g.strokeStyle = (gender === 'F' && !good) ? '#d6335f' : ink; g.stroke();
+    if (gender === 'F') { g.fillStyle = 'rgba(255,111,145,.35)'; [-1, 1].forEach(function (s) { g.beginPath(); g.ellipse(s * rx * 0.58, ry * 0.3, rx * 0.15, rx * 0.1, 0, 0, Math.PI * 2); g.fill(); }); }   // 腮紅
+    g.restore();
+  }
   function showScan(hint, progress) {
     var ov = $('scan-overlay'); ov.hidden = false;
     ov.className = 'scan' + (hint === 'ok' ? ' good' : '');
@@ -774,6 +864,7 @@
     var video = $('scan-video'), stream = null, cancelled = false;
     state.scanCancel = function () { cancelled = true; };
     state.lastScanError = null;
+    setCartoon(null, 'start');
     showScan('start', 0);
     function stopCamera() {
       if (stream) { stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) {} }); }
@@ -804,6 +895,7 @@
               if (spread <= SCAN.maxSpread) { showScan('ok', 1); resolve({ ok: true, descriptor: avg, frames: samples.length }); return; }
               samples = []; steady = 0; hint = 'hold';
             }
+            setCartoon(d, hint);
             showScan(hint, want ? samples.length / SCAN.samples : steady / (SCAN.needSteady + SCAN.samples));
             setTimeout(tick, SCAN.intervalMs);
           }, function () { resolve({ ok: false, code: 'engine' }); });
@@ -1020,14 +1112,23 @@
   function enrollPrecheck() {
     if (!getProfile() && !lsGet('wwd-clock-consent-v1') && !$('consent-check').checked) return t('needConsent');
     if (!$('first-name').value.trim() || !$('last-name').value.trim() || !$('emp-id').value.trim()) return t('needFields');
+    if (state.formGender !== 'M' && state.formGender !== 'F') return t('needGender');
     return '';
   }
   function setBusy(b) { state.busy = b; paint(); }
 
   function profileFromForm() {
     return { v: 1, firstName: $('first-name').value.trim().slice(0, 30), lastName: $('last-name').value.trim().slice(0, 30),
-      employeeId: $('emp-id').value.trim().slice(0, 40), lang: $('lang-select').value || state.lang };
+      employeeId: $('emp-id').value.trim().slice(0, 40), lang: $('lang-select').value || state.lang, gender: state.formGender === 'F' ? 'F' : 'M' };
   }
+  /** c6：性別（男 M／女 F）。只在第一次設定時選；存在手機的設定資料裡，並隨登錄資料送到伺服器（員工分頁最後一欄）。舊資料沒有性別 → 中性卡通臉。 */
+  function setFormGender(g) {
+    state.formGender = g === 'F' ? 'F' : (g === 'M' ? 'M' : '');
+    Array.prototype.forEach.call(document.querySelectorAll('#gender-group button'), function (b) {
+      var on = b.getAttribute('data-gender') === state.formGender; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+  function cartoonGender() { var p = getProfile(); return p && (p.gender === 'M' || p.gender === 'F') ? p.gender : ''; }
   /** 第一次設定的共同收尾：設定資料存手機 → 驗證方式的資料存手機 → 姓名工號送伺服器（不含任何臉部、Face ID、GPS 資料）。 */
   function finishSetup(profile, saveMethod) {
     var action = lsGet('wwd-clock-reenroll') ? 'reenroll' : 'new';
@@ -1159,7 +1260,7 @@
     if (!window.confirm(t('reenrollConfirm'))) return false;
     var p = getProfile();
     try { localStorage.removeItem(PROFILE_KEY); localStorage.removeItem(SCAN_KEY); localStorage.removeItem(FACEID_KEY); lsSet('wwd-clock-reenroll', '1'); } catch (e) {}
-    if (p) { $('first-name').value = p.firstName || ''; $('last-name').value = p.lastName || ''; $('emp-id').value = p.employeeId || ''; }
+    if (p) { $('first-name').value = p.firstName || ''; $('last-name').value = p.lastName || ''; $('emp-id').value = p.employeeId || ''; setFormGender(p.gender); }
     $('result').hidden = true; state.punchType = '';
     paint(); setStatus(t('reenrollStart'), 'info');
     return true;
@@ -1228,6 +1329,7 @@
       var p = JSON.parse(raw);
       if (!p || typeof p.employeeId !== 'string' || !p.employeeId || p.employeeId.length > 40) return null;
       if (typeof p.firstName !== 'string' || p.firstName.length > 30 || typeof p.lastName !== 'string' || p.lastName.length > 30) return null;
+      if (p.gender != null && p.gender !== 'M' && p.gender !== 'F') delete p.gender;
       if (p.descriptor != null && !(Array.isArray(p.descriptor) && p.descriptor.length === 128 && p.descriptor.every(function (x) { return typeof x === 'number' && isFinite(x); }))) return null;
       return p;
     } catch (e) { return null; }
@@ -1313,6 +1415,7 @@
     $('type-in').addEventListener('click', function () { setType('上班'); });
     $('type-out').addEventListener('click', function () { setType('下班'); });
     // Face ID 的 create/get 在這個 click 裡同步發出（Safari 需要使用者手勢）。
+    Array.prototype.forEach.call(document.querySelectorAll('#gender-group button'), function (b) { b.addEventListener('click', function () { if (!state.busy) setFormGender(b.getAttribute('data-gender')); }); });
     $('scan-btn').addEventListener('click', function () { onScanPunch(state.punchType || '上班'); });
     $('faceid-btn').addEventListener('click', function () { onFaceIdPunch(state.punchType || '上班'); });
     onFile('selfie-capture', function (f) { onSelfiePunch(f, state.punchType || '上班'); });
@@ -1327,7 +1430,7 @@
     MATCH_THRESHOLD: MATCH_THRESHOLD, GPS_RADIUS_M: GPS_RADIUS_M, I18N: I18N,
     scanHint: scanHint, averageDescriptor: averageDescriptor, scanFace: scanFace, onSaveInfo: onSaveInfo, onScanPunch: onScanPunch, onFaceIdPunch: onFaceIdPunch,
     onSelfiePunch: onSelfiePunch, setType: setType, defaultType: defaultType, faceIdCreate: faceIdCreate, faceIdGet: faceIdGet,
-    detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN };
+    detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, setFormGender: setFormGender, cartoonGender: cartoonGender };
 
   document.addEventListener('DOMContentLoaded', function () {
     bind();
