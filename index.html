@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c8">
+<meta name="wwd-standalone" content="c9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c8"></script>
+<script src="config.js?v=c9"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -60,6 +60,11 @@
   .model { font-size:12px; color:#5f7183; margin:0 0 10px; }
   .testbar { position:sticky; top:0; z-index:9; background:#c62828; color:#fff; font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 14px; }
   .testbar button { background:#fff; color:#c62828; border:0; border-radius:8px; padding:6px 10px; font:inherit; font-size:13px; font-weight:800; }
+  /* c9：測試網址手動選店 */
+  .store-picks { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+  .store-picks button { width:100%; min-height:54px; border:1px solid var(--brand); border-radius:12px; background:#fff; color:var(--brand); font:inherit; font-size:17px; font-weight:800; cursor:pointer; padding:10px 12px; text-align:center; }
+  .store-picks button:active { background:#e8edf3; }
+  .change-store { margin:8px 0 0; }
   /* c8：裝置綁定 */
   .tiny { background:none; border:0; color:#8a94a0; font:inherit; font-size:12px; text-decoration:underline; padding:8px 10px; cursor:pointer; }
   .resetrow { text-align:center; margin:18px 0 0; }
@@ -146,6 +151,16 @@
     <button type="button" class="btn" id="gate-btn"></button>
   </section>
 
+  <section class="card" id="store-pick-card" hidden>
+    <h2 data-i18n="pickTitle">請選擇要打卡的店</h2>
+    <p data-i18n="pickText">這個測試網址不檢查位置。請選這次要打卡的店。打卡會寫進正式的打卡紀錄。</p>
+    <div class="store-picks" id="store-picks">
+      <button type="button" data-store="plano1505" id="pick-plano1505">Plano 1505</button>
+      <button type="button" data-store="lewisville2505" id="pick-lewisville2505">Lewisville 2505</button>
+      <button type="button" data-store="fortworth3840" id="pick-fortworth3840">Fort Worth 3840 NE Loop 820</button>
+    </div>
+  </section>
+
   <section class="card" id="bind-wait-card" hidden>
     <h2 id="bind-wait-title"></h2>
     <p id="bind-wait-text"></p>
@@ -204,6 +219,7 @@
   <section class="card" id="punch-card" hidden>
     <p class="who" id="who"></p>
     <p class="sub" id="who-sub"></p>
+    <p class="resetrow change-store"><button type="button" class="tiny" id="store-change-btn" hidden data-i18n="pickChange">更換店別</button></p>
     <div class="types" role="radiogroup" aria-label="type">
       <button type="button" id="type-in" data-type="上班" role="radio" data-i18n="typeIn">上班</button>
       <button type="button" id="type-out" data-type="下班" role="radio" data-i18n="typeOut">下班</button>
@@ -226,7 +242,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button></p>
 </main>
-<footer id="appVersion">版本 c8 · 2026-12-04</footer>
+<footer id="appVersion">版本 c9 · 2026-12-04</footer>
 <div class="scan" id="scan-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="scan-title">
   <h2 id="scan-title" data-i18n="scanTitle">臉部掃描</h2>
   <div class="scan-stage" aria-hidden="true">
@@ -303,6 +319,14 @@
     return s ? { id: s.id, label: s.label, lat: s.lat, lng: s.lng } : null;
   }
   if (STANDALONE) STORE = storeFromUrl();
+  /** 測試網址名單（Todd 尚未定案用哪一個；兩個都認）。本機測試可用 window.WWD_FORCE_TEST_DOMAIN_ = true。 */
+  var TEST_DOMAIN_HOSTS = ['checkin-test.wuweidinchinesecuisine.com', 'test.wuweidinchinesecuisine.com'];
+  function isTestDomain() {
+    if (window.WWD_FORCE_TEST_DOMAIN_ === true) return true;
+    var h = String(location.hostname || '').toLowerCase();
+    for (var i = 0; i < TEST_DOMAIN_HOSTS.length; i++) if (h === TEST_DOMAIN_HOSTS[i]) return true;
+    return false;
+  }
   var PROFILE_KEY = 'wwd-clock-profile-v1';
   var LANG_KEY = 'wwd-clock-lang';
   var LIB_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js';
@@ -335,6 +359,8 @@
       resetBtn: '清除 indexDB', resetTitle: '清除這支手機的資料', resetText: '要清除這支手機上的打卡設定（綁定資料、姓名工號、臉部設定），並讓伺服器停用這支手機的綁定嗎？只有測試員工可以使用；清除後要重新綁定才能打卡。',
       resetCancel: '取消', resetOk: '清除', resetWorking: '清除中…', resetNeedStore: '請先掃描店裡的 QR 碼再清除。',
       resetDoneBound: '已清除這支手機的資料，伺服器上的綁定已改成「停用」。請重新綁定。', resetDoneNone: '伺服器上這支手機沒有綁定任何員工；已清除這支手機上的本機資料。',
+      pickTitle: '請選擇要打卡的店', pickText: '這個測試網址不檢查位置。請選這次要打卡的店。打卡會寫進正式的打卡紀錄。',
+      pickChange: '更換店別', pickPending: '請先選擇要打卡的店',
       gateChecking: '正在確認你在店裡…', gateCheckingTitle: '確認位置', gatePromptTitle: '需要使用位置',
       gatePrompt: '這個打卡 App 只能在店裡使用。請允許使用位置，手機會確認你在 {store} 附近。位置只在這支手機上確認，不會上傳。',
       gateAllow: '允許使用位置', gateRetry: '重試',
@@ -408,6 +434,8 @@
       resetBtn: 'Clear indexDB', resetTitle: 'Clear this phone\'s data', resetText: 'Clear the check-in setup on this phone (binding data, name and ID, face setup) and have the server mark this phone\'s binding as disabled? Only test employees can do this; after clearing you must bind again to punch.',
       resetCancel: 'Cancel', resetOk: 'Clear', resetWorking: 'Clearing…', resetNeedStore: 'Please scan the store QR code first, then clear.',
       resetDoneBound: 'This phone\'s data was cleared and the binding on the server is now disabled. Please bind again.', resetDoneNone: 'No employee is bound to this phone on the server. Local data on this phone was cleared.',
+      pickTitle: 'Choose the store to clock in', pickText: 'This test website does not check your location. Choose the store for this punch. The punch is saved to the real Check-in Record.',
+      pickChange: 'Change store', pickPending: 'Please choose a store first',
       gateChecking: 'Checking that you are in the store…', gateCheckingTitle: 'Checking location', gatePromptTitle: 'Location needed',
       gatePrompt: 'This clock-in app only works in the store. Please allow Location so this phone can confirm you are at {store}. Your location is checked on this phone only and is not uploaded.',
       gateAllow: 'Allow location', gateRetry: 'Retry',
@@ -481,6 +509,8 @@
       resetBtn: 'Borrar indexDB', resetTitle: 'Borrar los datos de este teléfono', resetText: '¿Borrar la configuración de registro de este teléfono (vinculación, nombre y número, rostro) y desactivar la vinculación en el servidor? Solo los empleados de prueba pueden hacerlo; después hay que vincular de nuevo para registrar.',
       resetCancel: 'Cancelar', resetOk: 'Borrar', resetWorking: 'Borrando…', resetNeedStore: 'Primero escanee el código QR de la tienda y luego borre.',
       resetDoneBound: 'Se borraron los datos de este teléfono y la vinculación en el servidor quedó desactivada. Vincule de nuevo.', resetDoneNone: 'Ningún empleado está vinculado a este teléfono en el servidor. Se borraron los datos locales del teléfono.',
+      pickTitle: 'Elija la tienda para registrar', pickText: 'Este sitio de prueba no comprueba la ubicación. Elija la tienda de este registro. El registro se guarda en el Check-in Record real.',
+      pickChange: 'Cambiar tienda', pickPending: 'Primero elija una tienda',
       gateChecking: 'Revisando que esté en la tienda…', gateCheckingTitle: 'Revisando ubicación', gatePromptTitle: 'Se necesita la ubicación',
       gatePrompt: 'Esta aplicación solo funciona en la tienda. Permita la ubicación para que este teléfono confirme que está en {store}. La ubicación se revisa solo en este teléfono y no se sube.',
       gateAllow: 'Permitir ubicación', gateRetry: 'Reintentar',
@@ -573,7 +603,7 @@
   if (STANDALONE) Object.keys(STANDALONE_I18N).forEach(function (l) { Object.keys(STANDALONE_I18N[l]).forEach(function (k) { I18N[l][k] = STANDALONE_I18N[l][k]; }); });
 
   var state = { lang: 'zh', busy: false, engine: null, enginePromise: null, gate: '', lastLoc: null, scanning: false, faceIdSupport: '', env: null,
-    punchType: '', blocked: { scan: null, faceid: null }, bind: '', device: null, bound: null, pendingDeviceId: '', bindEmp: null, bindBusy: false, resetBusy: false };
+    punchType: '', blocked: { scan: null, faceid: null }, bind: '', device: null, bound: null, pendingDeviceId: '', bindEmp: null, bindBusy: false, resetBusy: false, storePicked: false };
   function $(id) { return document.getElementById(id); }
   function t(key, vars) {
     var d = I18N[state.lang] || I18N.zh;
@@ -637,6 +667,7 @@
     };
     if (tt) o.testToken = String(tt);
     if (state.device && UUID_RE_PUNCH.test(String(state.device.deviceId || ''))) o.deviceId = state.device.deviceId;   // c8：手機綁定的 device_id（表頭有 Device ID 欄才會寫進紀錄）
+    if (isTestDomain() && state.storePicked) { o.entry = 'test-domain'; o.location = 'manual'; }
     return o;
   }
   /** 送到伺服器的登錄內容：姓名、工號、語言、性別（c6）。 */
@@ -1133,6 +1164,7 @@
   }
   /** 打開時：已允許 → 直接檢查；已拒絕 → 顯示開啟步驟；還沒問 → 先說明為什麼，再按鈕請求。 */
   function startGate() {
+    if (isTestDomain()) { state.gate = 'ok'; paint(); return Promise.resolve(); }
     if (!STORE) { paint(); return Promise.resolve(); }
     if (isTestMode()) { state.gate = 'ok'; paint(); if (!window.wwdClockEngineOverride_) loadEngine().catch(function () {}); return Promise.resolve(); }
     var q = null;
@@ -1146,20 +1178,39 @@
     }, function () { showGate('prompt'); return null; });
   }
 
+  function applyPickedStore(id) {
+    var src = STORES_LOCAL[id];
+    if (!src) return false;
+    STORE = { id: src.id, label: id === 'fortworth3840' ? 'Fort Worth 3840 NE Loop 820' : src.label, lat: src.lat, lng: src.lng };
+    state.storePicked = true;
+    state.gate = 'ok';
+    paint();
+    // Already bound / already on the punch screen: only switch the store, do not re-run binding (avoids hiding the punch card).
+    if (getProfile() || state.bind === 'ok') return Promise.resolve(true);
+    if (STANDALONE) {
+      return loadConfig().then(function () { return initBinding(); });
+    }
+    return Promise.resolve(initBinding());
+  }
+
   // ---------- 畫面 ----------
   function paint() {
-    var badStore = !STORE;
+    var testDom = isTestDomain();
+    var pickPending = testDom && !state.storePicked;
+    var badStore = !STORE && !testDom;
     var p = getProfile();
-    $('store-label').textContent = STORE ? '五味鼎 ' + STORE.label : '';
-    var gateOk = state.gate === 'ok';
+    $('store-label').textContent = pickPending ? t('pickPending') : (STORE ? '五味鼎 ' + STORE.label : '');
+    var gateOk = state.gate === 'ok' || (testDom && state.storePicked);
     $('testbar').hidden = !isTestMode();
-    $('bad-store-card').hidden = !badStore;
-    $('gate-card').hidden = badStore || gateOk || !state.gate;
+    var pickCard = $('store-pick-card'); if (pickCard) pickCard.hidden = !pickPending;
+    var ch = $('store-change-btn'); if (ch) ch.hidden = !(testDom && state.storePicked && !pickPending);
+    $('bad-store-card').hidden = !badStore || testDom;
+    $('gate-card').hidden = testDom || badStore || gateOk || !state.gate;
     var bs = state.bind, bindPending = !!bs && bs !== 'ok' && bs !== 'skip';   // c8：手機還沒綁定好之前，不顯示設定／打卡畫面
-    $('bind-card').hidden = badStore || !gateOk || bs !== 'need';
-    $('bind-wait-card').hidden = badStore || !gateOk || !(bs === 'checking' || bs === 'nostorage' || bs === 'error');
-    $('setup-card').hidden = badStore || !gateOk || !!p || bindPending;
-    $('punch-card').hidden = badStore || !gateOk || !p || bindPending;
+    $('bind-card').hidden = badStore || !gateOk || bs !== 'need' || pickPending;
+    $('bind-wait-card').hidden = badStore || !gateOk || pickPending || !(bs === 'checking' || bs === 'nostorage' || bs === 'error');
+    $('setup-card').hidden = badStore || !gateOk || !!p || bindPending || pickPending;
+    $('punch-card').hidden = badStore || !gateOk || !p || bindPending || pickPending;
     if (!state.punchType) state.punchType = defaultType();
     [['type-in', '上班'], ['type-out', '下班']].forEach(function (x) {
       var on = state.punchType === x[1]; $(x[0]).classList.toggle('on', on); $(x[0]).setAttribute('aria-checked', on ? 'true' : 'false');
@@ -1314,9 +1365,9 @@
       var note = v.note || '';
       setStatus(t('locating'), 'info');
       var tt = testToken();
-      return (tt ? Promise.resolve({ code: 'skipped', meters: null, fix: null }) : checkLocation()).then(function (loc) {
+      return ((isTestDomain() && state.storePicked) ? Promise.resolve({ code: 'manual', meters: null, fix: null }) : (tt ? Promise.resolve({ code: 'skipped', meters: null, fix: null }) : checkLocation())).then(function (loc) {
         state.lastLoc = loc;
-        if (loc.code !== 'ok' && loc.code !== 'skipped') {
+        if (loc.code !== 'ok' && loc.code !== 'skipped' && loc.code !== 'manual') {
           // 位置不對：只在手機上顯示，不送出、不記錄。
           res.className = 'result fail'; res.hidden = false;
           res.textContent = (type === '下班' ? t('outFail') : t('inFail'));
@@ -1670,6 +1721,13 @@
     $('bind-yes').addEventListener('click', function () { onBindYes(); });
     $('bind-no').addEventListener('click', onBindNo);
     $('bind-retry').addEventListener('click', function () { initBinding(); });
+    if ($('store-change-btn')) $('store-change-btn').addEventListener('click', function () {
+      if (!isTestDomain()) return;
+      state.storePicked = false; paint();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#store-picks button'), function (b) {
+      b.addEventListener('click', function () { applyPickedStore(b.getAttribute('data-store')); });
+    });
     $('reset-btn').addEventListener('click', openResetModal);
     $('reset-cancel').addEventListener('click', closeResetModal);
     $('reset-ok').addEventListener('click', function () { runReset(); });
@@ -1680,6 +1738,7 @@
     haversineM: haversineM, locationPasses: locationPasses, startGate: startGate, runGateCheck: runGateCheck, state: state, isTestMode: isTestMode, exitTestMode: exitTestMode, onReenroll: onReenroll, getProfile: getProfile, applyLang: applyLang,
     MATCH_THRESHOLD: MATCH_THRESHOLD, GPS_RADIUS_M: GPS_RADIUS_M, I18N: I18N,
     initBinding: initBinding, deviceLoad: deviceLoad, deviceSave: deviceSave, clearLocalDevice: clearLocalDevice, onBindLookup: onBindLookup, onBindYes: onBindYes, runReset: runReset, openResetModal: openResetModal, BIND_STORE_IDS: BIND_STORE_IDS,
+    isTestDomain: isTestDomain, TEST_DOMAIN_HOSTS: TEST_DOMAIN_HOSTS, applyPickedStore: applyPickedStore,
     scanHint: scanHint, averageDescriptor: averageDescriptor, scanFace: scanFace, onSaveInfo: onSaveInfo, onScanPunch: onScanPunch, onFaceIdPunch: onFaceIdPunch,
     onSelfiePunch: onSelfiePunch, setType: setType, defaultType: defaultType, faceIdCreate: faceIdCreate, faceIdGet: faceIdGet,
     detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, setFormGender: setFormGender, cartoonGender: cartoonGender };
@@ -1691,7 +1750,16 @@
     probeFaceId();
     var saved = lsGet(LANG_KEY) || ((getProfile() || {}).lang) || 'zh';
     applyLang(saved);
-    if (STANDALONE && STORE) {
+    if (isTestDomain() && STANDALONE) {
+      // 測試網址：不跑 GPS，先選店，再走與 c8 相同的綁定／設定／打卡。
+      state.gate = 'ok';
+      state.storePicked = false;
+      state.gateDone = Promise.resolve(migrateFromGoogle()).then(function (moved) {
+        if (moved) { applyLang(lsGet(LANG_KEY) || (getProfile() || {}).lang || state.lang); }
+        paint();
+        if (state.migrated) setStatus(t('migrated'), 'ok');
+      });
+    } else if (STANDALONE && STORE) {
       // 獨立網域版：先顯示「檢查位置中」，同時讀伺服器設定、必要時搬家；都結束（或逾時）才跑位置關卡。
       showGate('checking');
       state.gateDone = Promise.all([loadConfig(), migrateFromGoogle()]).then(function (r) {
