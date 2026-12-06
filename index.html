@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c28">
+<meta name="wwd-standalone" content="c29">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c28"></script>
+<script src="config.js?v=c29"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -367,7 +367,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c28 · 2026-12-06</footer>
+<footer id="appVersion">版本 c29 · 2026-12-06</footer>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -851,9 +851,9 @@
   };
   Object.keys(C11_I18N).forEach(function (l) { Object.keys(C11_I18N[l]).forEach(function (k) { I18N[l][k] = C11_I18N[l][k]; }); });
   var C23_I18N = {
-    zh: { dlTitle: '初次資料下載', dlCachedNote: '資料已下載，正在載入…', dlNote: '第一次下載需要一段時間，網路慢時會更久，請不要關閉頁面。', dlLoading: '下載完成，正在載入…', dlFailNote: '下載失敗：網路中斷或太慢。請確認網路後按「重試」，已下載完成的檔案不會重複下載。', dlRetry: '重試' },
-    en: { dlTitle: 'Initial Data Download', dlCachedNote: 'Data already downloaded, loading…', dlNote: 'The first download takes a while on slow networks. Please don\'t close this page.', dlLoading: 'Download complete, loading…', dlFailNote: 'Download failed: the network dropped or is too slow. Check your connection and tap Retry. Files already downloaded are not downloaded again.', dlRetry: 'Retry' },
-    es: { dlTitle: 'Descarga inicial de datos', dlCachedNote: 'Datos ya descargados, cargando…', dlNote: 'La primera descarga tarda más en redes lentas. No cierre la página.', dlLoading: 'Descarga completa, cargando…', dlFailNote: 'Falló la descarga: la red se cortó o es muy lenta. Revise la conexión y toque Reintentar. Los archivos ya descargados no se vuelven a descargar.', dlRetry: 'Reintentar' }
+    zh: { dlTitle: '初次資料下載', dlCachedNote: '資料已下載，正在載入…', dlNote: '第一次下載需要一段時間，網路慢時會更久，請不要關閉頁面。', dlLoading: '下載完成，正在載入…', dlFailNote: '下載失敗：網路中斷或太慢。請確認網路後按「重試」，已下載的部分會從中斷的地方接著下載。', dlRetry: '重試' },
+    en: { dlTitle: 'Initial Data Download', dlCachedNote: 'Data already downloaded, loading…', dlNote: 'The first download takes a while on slow networks. Please don\'t close this page.', dlLoading: 'Download complete, loading…', dlFailNote: 'Download failed: the network dropped or is too slow. Check your connection and tap Retry. The download continues from where it stopped.', dlRetry: 'Retry' },
+    es: { dlTitle: 'Descarga inicial de datos', dlCachedNote: 'Datos ya descargados, cargando…', dlNote: 'La primera descarga tarda más en redes lentas. No cierre la página.', dlLoading: 'Descarga completa, cargando…', dlFailNote: 'Falló la descarga: la red se cortó o es muy lenta. Revise la conexión y toque Reintentar. La descarga continúa desde donde se detuvo.', dlRetry: 'Reintentar' }
   };
   Object.keys(C23_I18N).forEach(function (l) { Object.keys(C23_I18N[l]).forEach(function (k) { I18N[l][k] = C23_I18N[l][k]; }); });
   var C24_I18N = {
@@ -1090,7 +1090,8 @@
   var DL_CACHE = 'wwd-face-models-1.7.15';
   var DL_KNOWN = { 'face-api.js': 1333943, 'ssd_mobilenetv1_model-weights_manifest.json': 28233, 'ssd_mobilenetv1_model.bin': 5616957, 'face_landmark_68_model-weights_manifest.json': 8485, 'face_landmark_68_model.bin': 356840, 'face_recognition_model-weights_manifest.json': 19615, 'face_recognition_model.bin': 6444032 };
   var DL_NETS = ['ssd_mobilenetv1_model', 'face_landmark_68_model', 'face_recognition_model'];
-  var dl = { phase: 'idle', step: 0, steps: 4, res: null, pct: 0, received: 0, total: 0, files: {}, mem: {}, inflight: {}, fetches: 0, cacheHits: 0, netFiles: 0 };
+  var dl = { phase: 'idle', step: 0, steps: 4, res: null, pct: 0, received: 0, total: 0, files: {}, mem: {}, inflight: {}, fetches: 0, cacheHits: 0, netFiles: 0,
+    gen: 0, ctls: [], noRange: false, resumed: {}, netBytes: 0, rangeIgnored: 0, rangeBad: 0, partRejects: 0, integrityRejects: 0, bgRetries: 0 };
   function engineUrls() { var o = window.wwdClockEngineUrls_; return { lib: (o && o.lib) || LIB_URL, model: (o && o.model) || MODEL_URL }; }
   function dlBase(url) { return String(url).split('?')[0].split('/').pop(); }
   function dlSetFile(url, loaded, expected) {
@@ -1109,53 +1110,225 @@
     renderDl();
   }
   function dlConcat(parts, n) { var out = new Uint8Array(n), o = 0; parts.forEach(function (c) { out.set(c, o); o += c.byteLength; }); return out.buffer; }
+  /** c29：續傳下載。下載中每收到約 256 KB，就把「已收到的前段位元組」存進 IndexedDB「wwd-face-dl-1.7.15」（暫存區，不是模型快取）。
+   *  斷線、關掉頁面後再打開：先讀暫存區，用 HTTP Range（bytes=N-）從斷點接著抓；伺服器不理 Range（回 200）就從頭抓，回 206 但 Content-Range 對不上也從頭抓。
+   *  一個檔案收完整：大小＝DL_KNOWN 且 SHA-256＝DL_SHA256，才放進正式快取 wwd-face-models-1.7.15（存法、讀法和 c28 完全一樣），然後刪掉暫存；
+   *  不對 → 丟掉暫存、不帶 Range 從頭重抓一次，還不對就失敗（不會把不完整或壞掉的資料當成模型）。 */
+  var DL_PART_DB = 'wwd-face-dl-1.7.15', DL_PART_STORE = 'parts', DL_FLUSH_BYTES = 262144;
+  var DL_SHA256 = { 'face-api.js': '0160f7af3a8c78cece45c7ecc765383bad74becfd438bb787cdd627b2d6f2cf6', 'ssd_mobilenetv1_model-weights_manifest.json': '888f744dffbc84f5f060d1f8427d9742341943a2dfaaf9205d10029b7e7a2955', 'ssd_mobilenetv1_model.bin': '2835640602d53718aa6ae9a42896327eaa21beefed056c218d32ca7d79e1e2f8', 'face_landmark_68_model-weights_manifest.json': 'ca4886639f86e99b39fed0c155f81b63317225773bd9616716e887b0153389c9', 'face_landmark_68_model.bin': '4611ef65c87d836d03d684b30eec4d195d8b219fa1dd58fc58945831c6b9299b', 'face_recognition_model-weights_manifest.json': 'cbaffa501b0b9275a12b63357a6843e7e30c054e1c9151e1a5f879b26e32986b', 'face_recognition_model.bin': 'b413e420d6840b2775fba32008db6f3cddb07d485967fb42cfcf379c16a8c589' };
+  function partOpen() {
+    return new Promise(function (resolve) {
+      var idb = null; try { idb = window.indexedDB; } catch (e) { idb = null; }
+      if (!idb || typeof idb.open !== 'function') { resolve(null); return; }
+      var done = false, tm = null;
+      var fin = function (db) { if (done) { if (db) { try { db.close(); } catch (e) {} } return; } done = true; clearTimeout(tm); resolve(db); };
+      tm = setTimeout(function () { fin(null); }, 4000);
+      try {
+        var rq = idb.open(DL_PART_DB, 1);
+        rq.onupgradeneeded = function () { try { var d0 = rq.result; if (!d0.objectStoreNames.contains(DL_PART_STORE)) d0.createObjectStore(DL_PART_STORE); } catch (e) {} };
+        rq.onsuccess = function () { var db = rq.result; try { db.onversionchange = function () { try { db.close(); } catch (e) {} }; } catch (e1) {} fin(db); };
+        rq.onerror = function () { fin(null); };
+      } catch (e2) { fin(null); }
+    });
+  }
+  /** 開一次、做完就關（清除手機刪資料庫時不會被卡住）。fn(store, holder) 把結果放在 holder。失敗回 null，不丟錯。 */
+  function partTx(mode, fn) {
+    return partOpen().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (resolve) {
+        var h = {}, fin = function (v) { try { db.close(); } catch (e) {} resolve(v); };
+        try {
+          var tx = db.transaction(DL_PART_STORE, mode);
+          tx.oncomplete = function () { fin(h); };
+          tx.onerror = function () { fin(null); };
+          tx.onabort = function () { fin(null); };
+          fn(tx.objectStore(DL_PART_STORE), h);
+        } catch (e1) { fin(null); }
+      });
+    }, function () { return null; });
+  }
+  function partDelete(url) {
+    return partTx('readwrite', function (os) { os.delete(IDBKeyRange.bound(url + '|', url + '|\uffff')); }).then(function () { return true; }, function () { return false; });
+  }
+  /** 讀暫存：每一塊都要在、總長度＝meta.size、總大小＝DL_KNOWN，否則整份丟掉（壞掉的暫存不拿來續傳）。 */
+  function partLoad(url, known) {
+    return partTx('readonly', function (os, h) {
+      var rq = os.get(url + '|meta');
+      rq.onsuccess = function () {
+        var m = rq.result; h.meta = m || null; h.bufs = [];
+        if (!m || !(m.n > 0) || m.n > 4096) return;
+        for (var i = 0; i < m.n; i++) (function (i) { var r = os.get(url + '|' + i); r.onsuccess = function () { h.bufs[i] = r.result; }; })(i);
+      };
+    }).then(function (h) {
+      if (!h || !h.meta) return null;
+      var m = h.meta, sum = 0, good = m.v === 1 && m.total === known && m.n === h.bufs.length;
+      if (good) for (var i = 0; i < h.bufs.length; i++) { var b = h.bufs[i]; if (!(b instanceof ArrayBuffer) || !b.byteLength) { good = false; break; } sum += b.byteLength; }
+      if (!good || sum !== m.size || sum > known) { dl.partRejects++; return partDelete(url).then(function () { return null; }); }
+      return { size: sum, bufs: h.bufs.map(function (x) { return new Uint8Array(x); }) };
+    }, function () { return null; });
+  }
+  function partAppend(url, idx, buf, size, total) {
+    return partTx('readwrite', function (os) {
+      os.put(buf, url + '|' + idx);
+      os.put({ v: 1, size: size, total: total, n: idx + 1, at: Date.now() }, url + '|meta');
+    });
+  }
+  function dlHex(ab) { var u = new Uint8Array(ab), s = ''; for (var i = 0; i < u.length; i++) s += (u[i] < 16 ? '0' : '') + u[i].toString(16); return s; }
+  /** 完整性：大小一定要等於 DL_KNOWN；有 crypto.subtle（https 一定有）就再比 SHA-256。 */
+  function dlVerify(url, buf) {
+    var base = dlBase(url), known = DL_KNOWN[base], want = DL_SHA256[base];
+    if (!buf || (known && buf.byteLength !== known)) return Promise.resolve(false);
+    var sub = null; try { sub = window.crypto && window.crypto.subtle; } catch (e) { sub = null; }
+    if (!want || !sub || typeof sub.digest !== 'function') return Promise.resolve(true);
+    return sub.digest('SHA-256', buf).then(function (d) { return dlHex(d) === want; }, function () { return true; });
+  }
   function dlNetwork(url) {
     dl.fetches++; dl.netFiles++;
+    var known = DL_KNOWN[dlBase(url)] || 0, gen = dl.gen;
+    var abortErr = { code: 'abort', name: 'DlError' };
+    return (known ? partLoad(url, known) : Promise.resolve(null)).then(function (part) {
+      if (gen !== dl.gen) throw abortErr;
+      return dlFetch(url, part, gen, false);
+    }).then(function (buf) {
+      return dlVerify(url, buf).then(function (good) {
+        if (good) return buf;
+        dl.integrityRejects++;
+        return partDelete(url).then(function () {
+          if (gen !== dl.gen) throw abortErr;
+          return dlFetch(url, null, gen, true);
+        }).then(function (b2) {
+          return dlVerify(url, b2).then(function (g2) {
+            if (g2) return b2;
+            dl.integrityRejects++;
+            return partDelete(url).then(function () { throw { code: 'integrity', name: 'DlError' }; });
+          });
+        });
+      });
+    });
+  }
+  /** 抓一個檔案。part = 暫存的前段（可能 null）；noRange = 這次不帶 Range。收完回傳完整位元組（還沒驗證）。 */
+  function dlFetch(url, part, gen, noRange) {
+    var known = DL_KNOWN[dlBase(url)] || 0;
+    if (part && known && part.size === known) { dlSetFile(url, known, known); return Promise.resolve(dlConcat(part.bufs, known)); }   // 上次已收完、只差放進快取
+    var off = (part && !noRange && !dl.noRange) ? part.size : 0;
     return new Promise(function (resolve, reject) {
       var ctl = window.AbortController ? new AbortController() : null, timer = null, settled = false;
-      function fail(code) { if (settled) return; settled = true; clearTimeout(timer); try { if (ctl) ctl.abort(); } catch (e) {} reject({ code: code, name: 'DlError' }); }
-      function poke() { clearTimeout(timer); timer = setTimeout(function () { fail('stall'); }, window.wwdClockDlStallMs_ || SCAN.dlStallMs); }
-      function done(buf) { if (settled) return; settled = true; clearTimeout(timer); dlSetFile(url, buf.byteLength, buf.byteLength); resolve(buf); }
+      var head = off ? part.bufs.slice() : [], headBytes = off, chunks = [], got = 0, total = known;
+      var pend = [], pendBytes = 0, nextIdx = off ? part.bufs.length : 0, written = off, keepWrites = true;
+      var chain = Promise.resolve();
+      if (ctl) dl.ctls.push(ctl);
+      function cleanup() { clearTimeout(timer); if (ctl) { var i = dl.ctls.indexOf(ctl); if (i >= 0) dl.ctls.splice(i, 1); } }
+      function stop() { try { if (ctl) ctl.abort(); } catch (e) {} }
+      function flush() {
+        if (!pendBytes || !keepWrites || !known) return chain;
+        var data = dlConcat(pend, pendBytes), idx = nextIdx++; written += pendBytes; var size = written;
+        pend = []; pendBytes = 0;
+        chain = chain.then(function () { if (gen === dl.gen && keepWrites) return partAppend(url, idx, data, size, known); });
+        return chain;
+      }
+      function fail(code, keep) {
+        if (settled) return; settled = true; cleanup(); stop();
+        var err = { code: code, name: 'DlError' };
+        if (keep && gen === dl.gen) { flush(); chain.then(function () { reject(err); }, function () { reject(err); }); }
+        else { keepWrites = false; if (code === 'size') partDelete(url); reject(err); }
+      }
+      function restart(reason) {   // Range 結果不能用：丟掉暫存，不帶 Range 從頭抓
+        if (settled) return; settled = true; cleanup(); stop(); keepWrites = false;
+        if (reason) dl[reason]++;
+        resolve(chain.then(function () { return partDelete(url); }).then(function () { return dlFetch(url, null, gen, true); }));
+      }
+      function done() {
+        if (settled) return;
+        var n = headBytes + got;
+        if (total && n !== total) { fail('size', false); return; }
+        settled = true; cleanup();
+        var buf = dlConcat(head.concat(chunks), n);
+        dlSetFile(url, n, n);
+        chain.then(function () { resolve(buf); }, function () { resolve(buf); });
+      }
+      function poke() { clearTimeout(timer); timer = setTimeout(function () { fail('stall', true); }, window.wwdClockDlStallMs_ || SCAN.dlStallMs); }
+      function onData(v) {
+        if (gen !== dl.gen) { fail('abort', false); return false; }
+        poke(); chunks.push(v); got += v.byteLength; dl.netBytes += v.byteLength;
+        pend.push(v); pendBytes += v.byteLength;
+        if (total && headBytes + got > total) { fail('size', false); return false; }
+        if (pendBytes >= DL_FLUSH_BYTES) flush();
+        dlSetFile(url, headBytes + got, 0);
+        return true;
+      }
       poke();
-      fetch(url, { mode: 'cors', credentials: 'omit', cache: dl.bypassHttpCache ? 'reload' : 'default', signal: ctl ? ctl.signal : undefined }).then(function (resp) {
-        if (!resp.ok) { fail('http'); return; }
+      if (off) dlSetFile(url, off, known);
+      var opts = { mode: 'cors', credentials: 'omit', cache: dl.bypassHttpCache ? 'reload' : 'default', signal: ctl ? ctl.signal : undefined };
+      if (off) { opts.headers = { 'Range': 'bytes=' + off + '-' }; opts.cache = 'no-store'; }
+      fetch(url, opts).then(function (resp) {
+        if (settled) return;
+        if (gen !== dl.gen) { fail('abort', false); return; }
         var enc = resp.headers.get('content-encoding'), cl = Number(resp.headers.get('content-length'));
-        var expected = (!enc && isFinite(cl) && cl > 0) ? cl : 0;
-        if (expected) dlSetFile(url, 0, expected);
-        if (!resp.body || !resp.body.getReader) { return resp.arrayBuffer().then(function (b) { if (expected && b.byteLength !== expected) fail('size'); else done(b); }); }
-        var reader = resp.body.getReader(), chunks = [], got = 0;
+        if (off) {
+          if (resp.status === 206) {
+            var cr = /^bytes\s+(\d+)-(\d+)\/(\d+)$/i.exec(String(resp.headers.get('content-range') || '').trim());
+            var rangeOk = !!cr && Number(cr[1]) === off && Number(cr[3]) === known && Number(cr[2]) === known - 1 && (!enc || enc === 'identity');
+            if (!rangeOk) { restart('rangeBad'); return; }
+            dl.resumed[url] = off;
+          } else if (resp.status === 200) {   // 伺服器不理 Range：這次回應就是整個檔案，從 0 開始收
+            dl.rangeIgnored++; head = []; headBytes = 0; nextIdx = 0; written = 0;
+            chain = chain.then(function () { return partDelete(url); });
+            dlSetFile(url, 0, known);
+          } else if (resp.status === 416) { restart('rangeBad'); return; }
+          else { fail('http', true); return; }
+        } else {
+          if (!resp.ok) { fail('http', true); return; }
+          if (part) chain = chain.then(function () { return partDelete(url); });   // 不帶 Range 重抓且有回應：舊暫存作廢
+          if (!total && !enc && isFinite(cl) && cl > 0) total = cl;
+          if (total) dlSetFile(url, 0, total);
+        }
+        if (!resp.body || !resp.body.getReader) {
+          return resp.arrayBuffer().then(function (b) { if (onData(new Uint8Array(b))) done(); }, function () { fail('net', true); });
+        }
+        var reader = resp.body.getReader();
         (function pump() {
           reader.read().then(function (r) {
-            if (settled) return;
-            if (r.done) { if (expected && got !== expected) fail('size'); else done(dlConcat(chunks, got)); return; }
-            poke(); chunks.push(r.value); got += r.value.byteLength; dlSetFile(url, got, 0);
-            pump();
-          }, function () { fail('net'); });
+            if (settled) { try { reader.cancel(); } catch (e) {} return; }
+            if (r.done) { done(); return; }
+            if (onData(r.value)) pump();
+          }, function () { fail('net', true); });
         })();
-      }).then(null, function () { fail('net'); });
+      }, function () {
+        if (settled) return;
+        if (off) {   // 帶 Range 的請求被擋（例如某些瀏覽器對 Range 做 CORS 預檢失敗）或網路斷了：先保留暫存，改不帶 Range 試一次；那次有回應才算 Range 不能用
+          settled = true; cleanup();
+          resolve(dlFetch(url, part, gen, true).then(function (b) { dl.noRange = true; return b; }));
+          return;
+        }
+        fail('net', true);
+      });
     });
   }
   function dlGet(url) {
     if (dl.mem[url]) { dlSetFile(url, dl.mem[url].byteLength, dl.mem[url].byteLength); return Promise.resolve(dl.mem[url]); }
     if (dl.inflight[url]) return dl.inflight[url];
-    var cacheP;
+    var cacheP, gen = dl.gen;
     try { cacheP = (window.caches && caches.open) ? caches.open(DL_CACHE).then(null, function () { return null; }) : Promise.resolve(null); } catch (e0) { cacheP = Promise.resolve(null); }
     var p = cacheP.then(function (cache) {
       var hit = cache ? cache.match(url).then(function (r) { return r ? r.arrayBuffer() : null; }, function () { return null; }) : Promise.resolve(null);
       return hit.then(function (buf) {
         var known = DL_KNOWN[dlBase(url)];
         if (buf && (!known || buf.byteLength === known)) { dl.cacheHits++; dlSetFile(url, buf.byteLength, buf.byteLength); return buf; }
+        if (gen !== dl.gen) throw { code: 'abort', name: 'DlError' };   // c29：清除手機之後不再開始新的下載
         return dlNetwork(url).then(function (b) {
-          if (cache) { try { cache.put(url, new Response(b.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).then(null, function () {}); } catch (e1) {} }
+          if (gen !== dl.gen) return b;   // 中途按了清除：不寫快取
+          var put = Promise.resolve(false);
+          if (cache) { try { put = cache.put(url, new Response(b.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).then(function () { return true; }, function () { return false; }); } catch (e1) {} }
+          put.then(function (okPut) { if (okPut) partDelete(url); });   // 放進正式快取後才刪暫存；放不進去就留著（下次不必再上網）
           return b;
         });
       });
-    }).then(function (buf) { dl.mem[url] = buf; delete dl.inflight[url]; return buf; }, function (e) { delete dl.inflight[url]; throw e; });
+    }).then(function (buf) { if (gen === dl.gen) dl.mem[url] = buf; delete dl.inflight[url]; return buf; }, function (e) { delete dl.inflight[url]; throw e; });
     dl.inflight[url] = p;
     return p;
   }
   function dlAll() {
-    var u = engineUrls();
+    var u = engineUrls(), gen0 = dl.gen;
     dl.files = {}; dl.pct = Math.max(0, dl.pct); dl.step = 0;
     dlSetFile(u.lib, 0, 0);
     DL_NETS.forEach(function (n) { dlSetFile(u.model + n + '-weights_manifest.json', 0, 0); dlSetFile(u.model + n + '.bin', 0, 0); });
@@ -1163,6 +1336,7 @@
     var libP = dlGet(u.lib);
     var netPs = DL_NETS.map(function (n) {
       return dlGet(u.model + n + '-weights_manifest.json').then(function (mb) {
+        if (gen0 !== dl.gen) throw { code: 'abort', name: 'DlError' };
         var manifest = JSON.parse(new TextDecoder().decode(mb));
         return Promise.all(manifest.map(function (g) {
           return Promise.all(g.paths.map(function (pth) { return dlGet(u.model + pth); })).then(function (bufs) {
@@ -1226,7 +1400,26 @@
     try { var c = navigator.connection; if (c && c.saveData) return; } catch (e) {}
     var p = dlAll(); dl.preP = p;
     p.then(function () { dlDone(); if (dl.netFiles > 0) loadEngine().then(null, function () {}); },   // 真的從網路下載了：馬上接著「準備人臉辨識」（落地頁沒有別的事要做，卡片不會停在 100%）；全部來自快取則等到需要時才靜靜開始
-      function () { if (dl.phase === 'download') { dl.phase = 'error'; renderDl(); } });   // 失敗的 promise 留在 dl.preP：第一個要用的人（loadEngine）拿到同一個失敗，不會自己偷偷再下載一次；使用者按「重試」才重來
+      function () {
+        if (dl.preP === p) dl.preP = null;   // c29：失敗不留著；下一個要用的人（綁定後、掃臉）從暫存續傳
+        if (dl.phase === 'download') { dl.phase = 'error'; renderDl(); }
+        dlBgRetry();
+      });
+  }
+  /** c29：背景下載失敗（沒人在等）時，網路恢復或 20 秒後自動在背景續傳，最多 3 次。 */
+  function dlBgRetry() {
+    if (dl.bgRetries >= 3 || state.engineDemand) return;
+    dl.bgRetries++;
+    var fired = false, go = function () { if (fired) return; fired = true; try { window.removeEventListener('online', go); } catch (e) {} if (!state.enginePromise && !dl.preP && !state.engineReady && dl.phase === 'error') prefetchModels(); };
+    try { window.addEventListener('online', go); } catch (e1) {}
+    setTimeout(go, Number(window.wwdClockBgRetryMs_) || 20000);
+  }
+  /** c29：員工查到工號、按「是我」、綁定成功之後，如果模型還沒好，才在這裡顯示百分比進度卡並等它完成（卡片蓋住設定畫面，好了自動收起再繼續）。 */
+  function bindModelGate() {
+    if (window.wwdClockEngineOverride_ || state.engineReady) return Promise.resolve(true);
+    state.engineDemand = true;
+    var p = loadEngine(); renderDl();
+    return p.then(function () { renderDl(); return true; }, function () { renderDl(); return false; });
   }
   var INIT_GATE_MAX_MS = 6000;
   function engineInitGate() {
@@ -1252,7 +1445,8 @@
     });
   }
   /** 進度卡只在「真的從網路下載」、失敗、或使用者已經要掃臉而還在載入時出現；資料全部來自快取時靜靜載入，主畫面照常可看。 */
-  function dlShow() { return dl.phase === 'error' || (dl.phase === 'download' && dl.netFiles > 0) || (dl.phase === 'downloaded' && dl.netFiles > 0) || (dl.phase === 'load' && (dl.netFiles > 0 || !!state.engineDemand)); }
+  /** c29：背景下載不擋畫面——進度卡只在有人在等模型時出現（綁定確認後 bindModelGate、或要掃臉 engineWait）。 */
+  function dlShow() { if (!state.engineDemand) return false; return dl.phase === 'error' || ((dl.phase === 'download' || dl.phase === 'downloaded') && dl.netFiles > 0) || dl.phase === 'load'; }
   function renderDl() {
     var el = $('dl-overlay'); if (!el) return;
     var show = dlShow();
@@ -3132,7 +3326,8 @@
   function unloadEngine() {
     try { state.enginePromise = null; state.engineReady = false; state.engineDemand = false; } catch (e0) {}
     try {
-      dl.mem = {}; dl.res = null; dl.preP = null; dl.inflight = {}; dl.files = {};
+      dl.gen++; (dl.ctls || []).slice().forEach(function (c) { try { c.abort(); } catch (e) {} }); dl.ctls = [];   // c29：停掉進行中的下載，舊下載不再寫暫存／快取
+      dl.mem = {}; dl.res = null; dl.preP = null; dl.inflight = {}; dl.files = {}; dl.resumed = {};
       dl.phase = 'idle'; dl.pct = 0; dl.received = 0; dl.total = 0; dl.cacheHits = 0; dl.netFiles = 0; dl.step = 0;
       try { renderDl(); } catch (e1) {}
     } catch (e2) {}
@@ -3151,7 +3346,7 @@
       });
     } catch (e9) {}
   }
-  var MODEL_DB_NAMES = ['tensorflowjs', 'tensorflowjs_models'];
+  var MODEL_DB_NAMES = ['tensorflowjs', 'tensorflowjs_models', DL_PART_DB];   // c29：續傳暫存區也一起刪
   function isModelCacheName_(k) { return k === DL_CACHE || /^wwd-face-models/.test(String(k || '')); }
   function isModelDbName_(k) {
     var s = String(k || '');
@@ -3301,6 +3496,7 @@
       var rec = { v: 1, deviceId: payload.deviceId, employeeId: res.employeeId, name: res.name, store: STORE.id, boundAt: res.time || nowText() };
       return deviceSave(rec).then(function () {
         state.device = rec; state.pendingDeviceId = ''; applyBound(res); setStatus(t('bindDone', { name: res.name }), 'ok');
+        if (STANDALONE) state.bindGateP = bindModelGate();   // c29
       }, function () { bindSetMsg(t('bindSaveFail')); });
     }, function (err) { bindSetMsg((err && err.message) || t('netFail')); }).then(function () { state.bindBusy = false; });
   }
@@ -3561,7 +3757,7 @@
   window.wwdClock_ = { describeFile: describe, buildPunchPayload: buildPunchPayload, buildEmployeePayload: buildEmployeePayload, distance: distance,
     haversineM: haversineM, locationPasses: locationPasses, startGate: startGate, runGateCheck: runGateCheck, state: state, isTestMode: isTestMode, exitTestMode: exitTestMode, onReenroll: onRedo, onRedo: onRedo, getProfile: getProfile, applyLang: applyLang, readDeviceLang: readDeviceLang, readSessionLang: readSessionLang, saveDeviceLang: saveDeviceLang, SESSION_LANG_KEY: SESSION_LANG_KEY, LANG_KEY: LANG_KEY, syncDeviceLangFromEnroll: syncDeviceLangFromEnroll, renderLaunchSession: renderLaunchSession, sessionEmployeeLabel: sessionEmployeeLabel,
     MATCH_THRESHOLD: MATCH_THRESHOLD, GPS_RADIUS_M: GPS_RADIUS_M, I18N: I18N,
-    initBinding: initBinding, deviceLoad: deviceLoad, deviceSave: deviceSave, clearLocalDevice: clearLocalDevice, wipeLocalAll: wipeLocalAll, wipeModelCache: wipeModelCache, unloadEngine: unloadEngine, DL_CACHE: DL_CACHE, onBindLookup: onBindLookup, onBindYes: onBindYes, runReset: runReset, openResetModal: openResetModal, BIND_STORE_IDS: BIND_STORE_IDS,
+    initBinding: initBinding, deviceLoad: deviceLoad, deviceSave: deviceSave, clearLocalDevice: clearLocalDevice, wipeLocalAll: wipeLocalAll, wipeModelCache: wipeModelCache, unloadEngine: unloadEngine, DL_CACHE: DL_CACHE, DL_PART_DB: DL_PART_DB, DL_KNOWN: DL_KNOWN, dl: dl, partLoad: partLoad, dlVerify: dlVerify, bindModelGate: bindModelGate, prefetchModels: prefetchModels, onBindLookup: onBindLookup, onBindYes: onBindYes, runReset: runReset, openResetModal: openResetModal, BIND_STORE_IDS: BIND_STORE_IDS,
     isTestDomain: isTestDomain, TEST_DOMAIN_HOSTS: TEST_DOMAIN_HOSTS, applyPickedStore: applyPickedStore,
     punchView: punchView, tickClock: tickClock, checkoutOpen: checkoutOpen, todayKey: todayKey, nowMs: nowMs, chicagoParts: chicagoParts, STORE_CLOSING: STORE_CLOSING, BUSINESS_DAY_ROLLOVER_MIN: BUSINESS_DAY_ROLLOVER_MIN,
     onEnrollScan: onEnrollScan, onFaceBack: onFaceBack, localLoad: localLoad, enrollLoad: enrollLoad, enrollSave: enrollSave, FACEID_ENABLED: FACEID_ENABLED,
