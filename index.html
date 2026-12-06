@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c22">
+<meta name="wwd-standalone" content="c23">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c22"></script>
+<script src="config.js?v=c23"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -183,6 +183,17 @@
   .scan-video { position:absolute; left:0; top:0; width:96px; height:96px; object-fit:cover; opacity:.01; pointer-events:none; z-index:-1; }
   .scan .scan-diag { margin:6px 0 0; max-width:320px; font-size:11px; color:#7f93a8; text-align:center; word-break:break-all; }
   footer { position:fixed; left:0; right:0; bottom:0; text-align:center; font-size:11px; font-weight:600; letter-spacing:.06em; color:#536579; background:rgba(246,247,249,.95); border-top:1px solid #e3e9ef; padding:5px 10px calc(5px + env(safe-area-inset-bottom,0px)); }
+
+  .dl-overlay { position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.38); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  .dl-overlay[hidden] { display:none; }
+  .dl-card { width:min(86vw,320px); background:rgba(255,255,255,.97); border-radius:18px; padding:22px 20px 18px; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.28); }
+  .dl-title { margin:0 0 14px; font-size:17px; font-weight:700; color:#1d2733; line-height:1.35; }
+  .dl-bar { height:6px; border-radius:3px; background:#e5e5ea; overflow:hidden; }
+  .dl-fill { height:100%; width:0; border-radius:3px; background:var(--brand); transition:width .12s linear; }
+  .dl-pct { margin:10px 0 6px; font-size:30px; font-weight:800; color:var(--brand); font-variant-numeric:tabular-nums; line-height:1.1; }
+  .dl-note { margin:0; font-size:13px; line-height:1.5; color:#5b6672; }
+  .dl-retry { display:block; width:100%; margin-top:14px; padding:12px 8px 2px; border:0; border-top:1px solid #e5e5ea; background:none; color:var(--brand); font:inherit; font-size:17px; font-weight:700; cursor:pointer; }
+  .dl-retry[hidden] { display:none; }
 </style>
 </head>
 <body>
@@ -213,6 +224,15 @@
     <section class="launch-today" id="launch-today" hidden aria-label="today"><h3 id="hist-title"></h3><div id="hist-body"></div></section>
   </section>
   <p class="model" id="model-status" role="status"></p>
+  <div class="dl-overlay" id="dl-overlay" role="alertdialog" aria-live="polite" aria-labelledby="dl-title" hidden>
+    <div class="dl-card">
+      <h2 class="dl-title" id="dl-title"></h2>
+      <div class="dl-bar" id="dl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="dl-fill" id="dl-fill"></div></div>
+      <p class="dl-pct" id="dl-pct">0%</p>
+      <p class="dl-note" id="dl-note"></p>
+      <button type="button" class="dl-retry" id="dl-retry" hidden><span data-i18n="dlRetry">重試</span></button>
+    </div>
+  </div>
 
   <section class="card" id="bad-store-card" hidden>
     <h2 data-i18n="badStoreTitle">QR 碼不正確</h2>
@@ -339,7 +359,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c22 · 2026-12-05</footer>
+<footer id="appVersion">版本 c23 · 2026-12-05</footer>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -458,7 +478,7 @@
     needSteady: 3, samples: 5, maxSpread: 0.35, intervalMs: 120, timeoutMs: 25000, MIRROR: false,
     
     
-    liveFps: 24, liveW: 176, liveH: 229, liveSrcMax: 320, detectTimeoutMs: 8000, maxDetectTimeouts: 2, engineWaitMs: 30000, engineLoadMaxMs: 45000, warmUpMaxMs: 15000, grabMaxSide: 640, rotateAfterMisses: 3 };
+    liveFps: 24, liveW: 176, liveH: 229, liveSrcMax: 320, detectTimeoutMs: 8000, maxDetectTimeouts: 2, engineWaitMs: 30000, dlStallMs: 25000, engineLoadMaxMs: 45000, warmUpMaxMs: 15000, grabMaxSide: 640, rotateAfterMisses: 3 };
 
   var I18N = {
     zh: {
@@ -818,6 +838,12 @@
       waitNote2: 'Marcó entrada hoy a las {inT}.\nLa salida se abre a las {from}. Todavía no puede marcar salida.', confirmNote: 'Su entrada está guardada en el servidor. Para marcar salida, escanee el QR otra vez o abra esta página en el horario de cierre.' }
   };
   Object.keys(C11_I18N).forEach(function (l) { Object.keys(C11_I18N[l]).forEach(function (k) { I18N[l][k] = C11_I18N[l][k]; }); });
+  var C23_I18N = {
+    zh: { dlTitle: '初次資料下載', dlCachedNote: '資料已下載，正在載入…', dlNote: '第一次下載需要一段時間，網路慢時會更久，請不要關閉頁面。', dlLoading: '下載完成，正在載入…', dlFailNote: '下載失敗：網路中斷或太慢。請確認網路後按「重試」，已下載完成的檔案不會重複下載。', dlRetry: '重試' },
+    en: { dlTitle: 'Initial Data Download', dlCachedNote: 'Data already downloaded, loading…', dlNote: 'The first download takes a while on slow networks. Please don\'t close this page.', dlLoading: 'Download complete, loading…', dlFailNote: 'Download failed: the network dropped or is too slow. Check your connection and tap Retry. Files already downloaded are not downloaded again.', dlRetry: 'Retry' },
+    es: { dlTitle: 'Descarga inicial de datos', dlCachedNote: 'Datos ya descargados, cargando…', dlNote: 'La primera descarga tarda más en redes lentas. No cierre la página.', dlLoading: 'Descarga completa, cargando…', dlFailNote: 'Falló la descarga: la red se cortó o es muy lenta. Revise la conexión y toque Reintentar. Los archivos ya descargados no se vuelven a descargar.', dlRetry: 'Reintentar' }
+  };
+  Object.keys(C23_I18N).forEach(function (l) { Object.keys(C23_I18N[l]).forEach(function (k) { I18N[l][k] = C23_I18N[l][k]; }); });
   C10_I18N.zh.clockZone = '店內時間（美國中部）'; C10_I18N.en.clockZone = 'Store time (US Central)'; C10_I18N.es.clockZone = 'Hora de la tienda (Central, EE. UU.)';
   Object.keys(C10_I18N).forEach(function (l) { Object.keys(C10_I18N[l]).forEach(function (k) { I18N[l][k] = C10_I18N[l][k]; }); });
 
@@ -884,6 +910,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     Array.prototype.forEach.call(document.querySelectorAll('.langs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === state.lang); });
     var sel = $('lang-select'); if (sel) sel.value = state.lang;
+    renderDl();
     if (state.gate && state.gate !== 'ok' && STORE) showGate(state.gate, state.lastLoc); else paint();
     if (state.histSheetOpen) paintHistSheet();
   }
@@ -1023,12 +1050,161 @@
       }).then(function () { return warmUpEngine(fa); }).then(function () { setModel(t('modelReady')); state.engineReady = true; return { describe: describeWithFaceApi, detectFrame: detectFrameWithFaceApi }; });
     });
   }
+  /** 模型下載進度卡（真實位元組）。檔案大小表是「解壓後」的大小：jsDelivr 會用 br／gzip 傳 face-api.js，Content-Length 是壓縮後大小，而串流讀到的是解壓後位元組，
+   *  所以有 Content-Encoding 時不能用 Content-Length 當分母。不要把進度改成計時器假百分比。 */
+  var DL_CACHE = 'wwd-face-models-1.7.15';
+  var DL_KNOWN = { 'face-api.js': 1333943, 'ssd_mobilenetv1_model-weights_manifest.json': 28233, 'ssd_mobilenetv1_model.bin': 5616957, 'face_landmark_68_model-weights_manifest.json': 8485, 'face_landmark_68_model.bin': 356840, 'face_recognition_model-weights_manifest.json': 19615, 'face_recognition_model.bin': 6444032 };
+  var DL_NETS = ['ssd_mobilenetv1_model', 'face_landmark_68_model', 'face_recognition_model'];
+  var dl = { phase: 'idle', pct: 0, received: 0, total: 0, files: {}, mem: {}, inflight: {}, fetches: 0, cacheHits: 0, netFiles: 0 };
+  function engineUrls() { var o = window.wwdClockEngineUrls_; return { lib: (o && o.lib) || LIB_URL, model: (o && o.model) || MODEL_URL }; }
+  function dlBase(url) { return String(url).split('?')[0].split('/').pop(); }
+  function dlSetFile(url, loaded, expected) {
+    var f = dl.files[url] || (dl.files[url] = { loaded: 0, expected: DL_KNOWN[dlBase(url)] || 0 });
+    f.loaded = loaded; if (expected) f.expected = expected;
+    if (f.loaded > f.expected) f.expected = f.loaded;
+    dlRecalc();
+  }
+  function dlRecalc() {
+    var r = 0, tot = 0, k;
+    for (k in dl.files) { r += dl.files[k].loaded; tot += dl.files[k].expected; }
+    dl.received = r; dl.total = tot;
+    var p = tot > 0 ? Math.floor(r * 100 / tot) : 0;
+    if (dl.phase === 'download' && p > 99) p = 99;
+    if (p > dl.pct) dl.pct = p;
+    renderDl();
+  }
+  function dlConcat(parts, n) { var out = new Uint8Array(n), o = 0; parts.forEach(function (c) { out.set(c, o); o += c.byteLength; }); return out.buffer; }
+  function dlNetwork(url) {
+    dl.fetches++; dl.netFiles++;
+    return new Promise(function (resolve, reject) {
+      var ctl = window.AbortController ? new AbortController() : null, timer = null, settled = false;
+      function fail(code) { if (settled) return; settled = true; clearTimeout(timer); try { if (ctl) ctl.abort(); } catch (e) {} reject({ code: code, name: 'DlError' }); }
+      function poke() { clearTimeout(timer); timer = setTimeout(function () { fail('stall'); }, window.wwdClockDlStallMs_ || SCAN.dlStallMs); }
+      function done(buf) { if (settled) return; settled = true; clearTimeout(timer); dlSetFile(url, buf.byteLength, buf.byteLength); resolve(buf); }
+      poke();
+      fetch(url, { mode: 'cors', credentials: 'omit', signal: ctl ? ctl.signal : undefined }).then(function (resp) {
+        if (!resp.ok) { fail('http'); return; }
+        var enc = resp.headers.get('content-encoding'), cl = Number(resp.headers.get('content-length'));
+        var expected = (!enc && isFinite(cl) && cl > 0) ? cl : 0;
+        if (expected) dlSetFile(url, 0, expected);
+        if (!resp.body || !resp.body.getReader) { return resp.arrayBuffer().then(function (b) { if (expected && b.byteLength !== expected) fail('size'); else done(b); }); }
+        var reader = resp.body.getReader(), chunks = [], got = 0;
+        (function pump() {
+          reader.read().then(function (r) {
+            if (settled) return;
+            if (r.done) { if (expected && got !== expected) fail('size'); else done(dlConcat(chunks, got)); return; }
+            poke(); chunks.push(r.value); got += r.value.byteLength; dlSetFile(url, got, 0);
+            pump();
+          }, function () { fail('net'); });
+        })();
+      }).then(null, function () { fail('net'); });
+    });
+  }
+  function dlGet(url) {
+    if (dl.mem[url]) { dlSetFile(url, dl.mem[url].byteLength, dl.mem[url].byteLength); return Promise.resolve(dl.mem[url]); }
+    if (dl.inflight[url]) return dl.inflight[url];
+    var cacheP;
+    try { cacheP = (window.caches && caches.open) ? caches.open(DL_CACHE).then(null, function () { return null; }) : Promise.resolve(null); } catch (e0) { cacheP = Promise.resolve(null); }
+    var p = cacheP.then(function (cache) {
+      var hit = cache ? cache.match(url).then(function (r) { return r ? r.arrayBuffer() : null; }, function () { return null; }) : Promise.resolve(null);
+      return hit.then(function (buf) {
+        var known = DL_KNOWN[dlBase(url)];
+        if (buf && (!known || buf.byteLength === known)) { dl.cacheHits++; dlSetFile(url, buf.byteLength, buf.byteLength); return buf; }
+        return dlNetwork(url).then(function (b) {
+          if (cache) { try { cache.put(url, new Response(b.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).then(null, function () {}); } catch (e1) {} }
+          return b;
+        });
+      });
+    }).then(function (buf) { dl.mem[url] = buf; delete dl.inflight[url]; return buf; }, function (e) { delete dl.inflight[url]; throw e; });
+    dl.inflight[url] = p;
+    return p;
+  }
+  function dlAll() {
+    var u = engineUrls();
+    dl.files = {}; dl.pct = Math.max(0, dl.pct);
+    dlSetFile(u.lib, 0, 0);
+    DL_NETS.forEach(function (n) { dlSetFile(u.model + n + '-weights_manifest.json', 0, 0); dlSetFile(u.model + n + '.bin', 0, 0); });
+    dl.phase = 'download'; renderDl();
+    var libP = dlGet(u.lib);
+    var netPs = DL_NETS.map(function (n) {
+      return dlGet(u.model + n + '-weights_manifest.json').then(function (mb) {
+        var manifest = JSON.parse(new TextDecoder().decode(mb));
+        return Promise.all(manifest.map(function (g) {
+          return Promise.all(g.paths.map(function (pth) { return dlGet(u.model + pth); })).then(function (bufs) {
+            var n2 = 0; bufs.forEach(function (b) { n2 += b.byteLength; });
+            return { specs: g.weights, buf: bufs.length === 1 ? bufs[0] : dlConcat(bufs.map(function (b) { return new Uint8Array(b); }), n2) };
+          });
+        })).then(function (groups) { return { name: n, groups: groups }; });
+      });
+    });
+    return Promise.all([libP, Promise.all(netPs)]).then(function (r) { return { lib: r[0], nets: r[1] }; });
+  }
+  function dlInitEngine(res) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(new Blob([res.lib], { type: 'text/javascript' })), s = document.createElement('script');
+      s.src = url; s.async = true;
+      s.onload = function () { URL.revokeObjectURL(url); resolve(); };
+      s.onerror = function () { URL.revokeObjectURL(url); reject(new Error('lib')); };
+      document.head.appendChild(s);
+    }).then(function () {
+      var fa = window.faceapi;
+      return (fa.tf && fa.tf.ready ? fa.tf.ready() : Promise.resolve()).then(function () {
+        var nets = { ssd_mobilenetv1_model: fa.nets.ssdMobilenetv1, face_landmark_68_model: fa.nets.faceLandmark68Net, face_recognition_model: fa.nets.faceRecognitionNet };
+        res.nets.forEach(function (n) {
+          var map = {};
+          n.groups.forEach(function (g) { var m = fa.tf.io.decodeWeights(g.buf, g.specs); Object.keys(m).forEach(function (k) { map[k] = m[k]; }); });
+          nets[n.name].loadFromWeightMap(map);
+        });
+        return warmUpEngine(fa);
+      });
+    });
+  }
+  function loadEngineDl() {
+    return dlAll().then(function (res) {
+      dl.phase = 'load'; if (dl.pct < 100) dl.pct = 100; renderDl();
+      return withTimeout(dlInitEngine(res), SCAN.engineLoadMaxMs, 'engine');
+    }).then(function () {
+      dl.phase = 'ready'; dl.mem = {}; renderDl();
+      setModel(t('modelReady')); state.engineReady = true;
+      return { describe: describeWithFaceApi, detectFrame: detectFrameWithFaceApi };
+    });
+  }
+  function renderDl() {
+    var el = $('dl-overlay'); if (!el) return;
+    var show = dl.phase === 'download' || dl.phase === 'load' || dl.phase === 'error';
+    el.hidden = !show;
+    if (!show) return;
+    var err = dl.phase === 'error', cached = !err && dl.netFiles === 0 && dl.cacheHits > 0;
+    $('dl-title').textContent = t('dlTitle');
+    $('dl-pct').textContent = dl.pct + '%';
+    $('dl-fill').style.width = dl.pct + '%';
+    $('dl-bar').setAttribute('aria-valuenow', String(dl.pct));
+    $('dl-note').textContent = t(err ? 'dlFailNote' : (cached ? 'dlCachedNote' : (dl.phase === 'load' ? 'dlLoading' : 'dlNote')));
+    $('dl-retry').hidden = !err;
+  }
+  /** 重試：只在失敗狀態、且沒有進行中的載入時才重新開始（連點不會重複下載）；已完成的檔案留在記憶體，不會再抓。 */
+  function dlRetry() {
+    if (dl.phase !== 'error' || state.enginePromise) return;
+    dl.phase = 'download'; renderDl();
+    loadEngine().then(null, function () {});
+  }
   function loadEngine() {
     if (window.wwdClockEngineOverride_) return Promise.resolve(window.wwdClockEngineOverride_);
     if (state.enginePromise) return state.enginePromise;
     setModel(t('modelLoading'));
-    state.enginePromise = withTimeout(loadEngineRaw(), SCAN.engineLoadMaxMs, 'engine').catch(function (err) { state.enginePromise = null; state.engineReady = false; setModel(t('modelFail')); throw err; });
+    var viaDl = !window.faceapi;
+    var run = viaDl ? loadEngineDl() : withTimeout(loadEngineRaw(), SCAN.engineLoadMaxMs, 'engine');
+    state.enginePromise = run.catch(function (err) {
+      state.enginePromise = null; state.engineReady = false; setModel(t('modelFail'));
+      if (viaDl) { dl.phase = 'error'; renderDl(); }
+      throw err;
+    });
     return state.enginePromise;
+  }
+  /** 下載進行中不設總時限（慢網路 13.8 megabyte 可能超過一分鐘）；下載由「卡住 25 秒沒收到資料」判斷失敗。 */
+  function engineWait() {
+    var p = loadEngine();
+    return (dl.phase === 'download' || dl.phase === 'load') ? p : withTimeout(p, SCAN.engineWaitMs, 'engine');
   }
   /** 頁面一打開就在背景預先載入＋預熱（測試網址原本完全不預載，第一次掃描才開始下載模型）。省流量模式不預載。 */
   function preloadEngine() {
@@ -1937,7 +2113,7 @@
   }
   /** 回傳 { ok:true, descriptor } 或 { ok:false, code }。鏡頭一結束就關。 * 階段提示分開（loading 載入模型／start 正在開啟鏡頭／detecting 正在找臉／slow 太慢重試）；取消、逾時（整個偵測迴圈、模型載入、單次偵測） * 都由獨立計時器或按鈕「立刻」結束並關鏡頭，不再等卡住的偵測回來。鏡頭和模型同時開始（在點擊裡同步呼叫 getUserMedia，保住 iPhone 的使用者手勢）。 */
   function scanFace() {
-    if (state.scanning) return Promise.resolve({ ok: false, code: 'busy' });
+    if (state.scanning || dl.phase === 'download' || dl.phase === 'load' || dl.phase === 'error') return Promise.resolve({ ok: false, code: 'busy' });
     state.scanning = true;
     var video = $('scan-video'), stream = null, finished = false, finish = null, timers = [];
     var result = new Promise(function (res) { finish = function (r) { if (finished) return; finished = true; res(r); }; });
@@ -1995,7 +2171,7 @@
       if (finished) { stopStream(s); return null; }
       stream = s; state.cameraOn = true; return s;
     });
-    var engP = withTimeout(loadEngine(), SCAN.engineWaitMs, 'engine').then(null, function (e) { var err = { code: 'engine', name: (e && e.name) || 'EngineError' }; throw err; });
+    var engP = engineWait().then(null, function (e) { var err = { code: 'engine', name: (e && e.name) || 'EngineError' }; throw err; });
     camP.then(null, function () {}); engP.then(null, function () {});   
     Promise.all([engP, camP]).then(function (both) {
       var eng = both[0], s = both[1];
@@ -2439,6 +2615,7 @@
   }
   function paint() {
     if (state.dead) return;
+    renderDl();
     $('launch-card').hidden = !state.launcher;
     document.body.classList.toggle('launcher', !!state.launcher);
     var hdr = $('hdr-title'), want = t(state.launchExpired ? 'recordTitle' : 'title');
@@ -3077,6 +3254,7 @@
     if ($('hist-btn')) $('hist-btn').addEventListener('click', openHistSheet);
     bindHistSheet($('hist-sheet'));
     $('launch-btn').addEventListener('click', onLaunch);
+    $('dl-retry').addEventListener('click', dlRetry);
     window.addEventListener('message', function (ev) {   // 子視窗打卡成功 → 啟動頁收到（只收同網域）
       if (!state.launcher || !ev || ev.origin !== location.origin) return;
       var d = ev.data; if (d && d.tag === PUNCH_MSG) acceptPunchResult(d.result);
@@ -3134,7 +3312,7 @@
     scanHint: scanHint, averageDescriptor: averageDescriptor, scanFace: scanFace, onSaveInfo: onSaveInfo, onScanPunch: onScanPunch, onFaceIdPunch: onFaceIdPunch,
     defaultType: defaultType, faceIdCreate: faceIdCreate, faceIdGet: faceIdGet,
     exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, punchResultText: punchResultText, cleanHistory: cleanHistory, historyFromServer: historyFromServer, fillHistoryDays: fillHistoryDays, histNextDay: histNextDay, publishHistory: publishHistory, loadHistory: loadHistory, applyLoadedHistory: applyLoadedHistory, onExitClick: onExitClick, todayHistoryDay: todayHistoryDay, histHmToMin: histHmToMin, histLunchOverlapMin: histLunchOverlapMin, histNetMinutes: histNetMinutes, histHoursText: histHoursText, renderHistList: renderHistList, renderLaunchToday: renderLaunchToday, openHistSheet: openHistSheet, closeHistSheet: closeHistSheet, paintHistSheet: paintHistSheet, sessionWhoLabel: sessionWhoLabel, mountHistSheet: mountHistSheet, punchHistResult: punchHistResult, publishPunchResult: publishPunchResult, acceptPunchResult: acceptPunchResult, launcherSync: launcherSync, launcherStage: launcherStage, armLaunchExpiry: armLaunchExpiry, expireLaunchSession: expireLaunchSession, onLauncherHidden: onLauncherHidden, onLauncherVisible: onLauncherVisible, dropLauncherTab: dropLauncherTab, pageIsVisible: pageIsVisible, navigationType: navigationType, shouldKeepLauncherSession: shouldKeepLauncherSession, resetLauncherForNavigate: resetLauncherForNavigate, EXPIRED_KEY: EXPIRED_KEY, cleanPunchResult: cleanPunchResult, PUNCH_KEY: PUNCH_KEY, PUNCH_MSG: PUNCH_MSG, LAUNCHER_KEY: LAUNCHER_KEY, TAB_KEY: TAB_KEY, loadLauncherTabs: loadLauncherTabs, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, armInlineExpiry: armInlineExpiry, expireInlineSession: expireInlineSession, wipeSessionData: wipeSessionData, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
-    detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, loadEngine: loadEngine, detectFrame: detectFrameWithFaceApi, grabFrame: grabFrame, rotateCanvas: rotateCanvas, scanOrient: scanOrient, withTimeout: withTimeout, HINT_KEYS: HINT_KEYS, stylizePixels: stylizePixels, liveFrame: liveFrame, liveCrop: liveCrop, rawToPreviewBox: rawToPreviewBox, liveState: live, scanGrabState: scanGrab, setFormGender: setFormGender, cartoonGender: cartoonGender };
+    detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, loadEngine: loadEngine, detectFrame: detectFrameWithFaceApi, grabFrame: grabFrame, rotateCanvas: rotateCanvas, scanOrient: scanOrient, withTimeout: withTimeout, HINT_KEYS: HINT_KEYS, stylizePixels: stylizePixels, liveFrame: liveFrame, liveCrop: liveCrop, rawToPreviewBox: rawToPreviewBox, liveState: live, scanGrabState: scanGrab, setFormGender: setFormGender, cartoonGender: cartoonGender, dl: dl, dlRetry: dlRetry, renderDl: renderDl, DL_KNOWN: DL_KNOWN };
 
   document.addEventListener('DOMContentLoaded', function () {
     bind();
