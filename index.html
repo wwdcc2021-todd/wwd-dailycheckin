@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c25">
+<meta name="wwd-standalone" content="c26">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c25"></script>
+<script src="config.js?v=c26"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -364,7 +364,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c25 · 2026-12-06</footer>
+<footer id="appVersion">版本 c26 · 2026-12-06</footer>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -396,7 +396,7 @@
 <div class="modal" id="reset-modal" hidden role="dialog" aria-modal="true" aria-labelledby="reset-title">
   <div class="box">
     <h2 id="reset-title" data-i18n="resetTitle">清除這支手機的資料</h2>
-    <p id="reset-text" data-i18n="resetText">要清除這支手機上的打卡設定（綁定資料、姓名工號、臉部設定），並讓伺服器停用這支手機的綁定嗎？進入測試模式，或綁定的是測試員工，才可以使用；清除後要重新綁定才能打卡。</p>
+    <p id="reset-text" data-i18n="resetText">要清除這支手機上的打卡設定（綁定資料、姓名工號、臉部設定），並讓伺服器停用這支手機的綁定嗎？清除後，這支手機的綁定與臉部資料會被刪除，要重新綁定才能打卡。</p>
     <p class="msg" id="reset-msg" role="status"></p>
     <div class="row2">
       <button type="button" class="btn sec" id="reset-cancel" data-i18n="resetCancel">取消</button>
@@ -495,8 +495,8 @@
       bindNoStorageTitle: '這個瀏覽器不能儲存手機資料', bindNoStorage: '這個瀏覽器無法儲存手機資料（可能是私密瀏覽，或儲存空間被關閉）。請改用一般的 Safari 視窗（不要用私密瀏覽）重新打開本頁；如果還是不行，請找主管。',
       bindErrTitle: '無法確認這支手機', bindRetry: '重試', bindStale: '這支手機的綁定已經失效，請讓店裡打卡人員重新幫你綁定。',
       bindSaveFail: '綁定已完成，但這支手機存不下資料。請不要用私密瀏覽，再按一次「是我」。',
-      resetBtn: '清除 indexDB', resetTitle: '清除這支手機的資料', resetText: '要清除這支手機上的打卡設定（綁定資料、姓名工號、臉部設定），並讓伺服器停用這支手機的綁定嗎？進入測試模式，或綁定的是測試員工，才可以使用；清除後要重新綁定才能打卡。',
-      resetCancel: '取消', resetOk: '清除', resetWorking: '清除中…', resetNeedStore: '請先掃描店裡的 QR 碼再清除。',
+      resetBtn: '清除 indexDB', resetTitle: '清除這支手機的資料', resetText: '要清除這支手機上的打卡設定（綁定資料、姓名工號、臉部設定），並讓伺服器停用這支手機的綁定嗎？清除後，這支手機的綁定與臉部資料會被刪除，要重新綁定才能打卡。',
+      resetCancel: '取消', resetOk: '清除', resetWorking: '清除中…', resetDoneLocal: '已清除這支手機上的本機資料。伺服器上的綁定這次沒有改成「停用」，請通知主管。',
       resetDoneBound: '已清除這支手機的資料，伺服器上的綁定已改成「停用」。請重新綁定。', resetDoneNone: '伺服器上這支手機沒有綁定任何員工；已清除這支手機上的本機資料。',
       pickTitle: '請選擇要打卡的店', pickText: '這個測試網址不檢查位置。請選這次要打卡的店。打卡會寫進正式的打卡紀錄。',
       pickChange: '更換店別', pickPending: '請先選擇要打卡的店',
@@ -570,8 +570,8 @@
       bindNoStorageTitle: 'This browser cannot store phone data', bindNoStorage: 'This browser cannot store data on the phone (private browsing, or storage is turned off). Please open this page in a normal Safari window (not private browsing). If it still fails, ask your manager.',
       bindErrTitle: 'Could not check this phone', bindRetry: 'Retry', bindStale: 'This phone\'s binding is no longer active. Please ask the store\'s check-in staff to bind it again.',
       bindSaveFail: 'The binding was saved, but this phone could not store the data. Do not use private browsing, then tap "This is me" again.',
-      resetBtn: 'Clear indexDB', resetTitle: 'Clear this phone\'s data', resetText: 'Clear the check-in setup on this phone (binding data, name and ID, face setup) and have the server mark this phone\'s binding as disabled? You can do this in test mode, or if this phone is bound to a test employee; after clearing you must bind again to punch.',
-      resetCancel: 'Cancel', resetOk: 'Clear', resetWorking: 'Clearing…', resetNeedStore: 'Please scan the store QR code first, then clear.',
+      resetBtn: 'Clear indexDB', resetTitle: 'Clear this phone\'s data', resetText: 'Clear the check-in setup on this phone (binding data, name and ID, face setup) and have the server mark this phone\'s binding as disabled? This phone\'s binding and face data will be erased, and you must bind again to punch.',
+      resetCancel: 'Cancel', resetOk: 'Clear', resetWorking: 'Clearing…', resetDoneLocal: 'Local data on this phone was cleared. The binding on the server could not be disabled this time. Please tell your manager.',
       resetDoneBound: 'This phone\'s data was cleared and the binding on the server is now disabled. Please bind again.', resetDoneNone: 'No employee is bound to this phone on the server. Local data on this phone was cleared.',
       pickTitle: 'Choose the store to clock in', pickText: 'This test website does not check your location. Choose the store for this punch. The punch is saved to the real Check-in Record.',
       pickChange: 'Change store', pickPending: 'Please choose a store first',
@@ -645,8 +645,8 @@
       bindNoStorageTitle: 'Este navegador no puede guardar datos', bindNoStorage: 'Este navegador no puede guardar datos en el teléfono (navegación privada o almacenamiento desactivado). Abra esta página en una ventana normal de Safari (sin navegación privada). Si sigue fallando, avise a su gerente.',
       bindErrTitle: 'No se pudo revisar este teléfono', bindRetry: 'Reintentar', bindStale: 'La vinculación de este teléfono ya no está activa. Pida al personal de registro que lo vincule de nuevo.',
       bindSaveFail: 'La vinculación se guardó, pero este teléfono no pudo guardar los datos. No use navegación privada y toque "Soy yo" otra vez.',
-      resetBtn: 'Borrar indexDB', resetTitle: 'Borrar los datos de este teléfono', resetText: '¿Borrar la configuración de registro de este teléfono (vinculación, nombre y número, rostro) y desactivar la vinculación en el servidor? Puede hacerlo en modo de prueba, o si este teléfono está vinculado a un empleado de prueba; después hay que vincular de nuevo para registrar.',
-      resetCancel: 'Cancelar', resetOk: 'Borrar', resetWorking: 'Borrando…', resetNeedStore: 'Primero escanee el código QR de la tienda y luego borre.',
+      resetBtn: 'Borrar indexDB', resetTitle: 'Borrar los datos de este teléfono', resetText: '¿Borrar la configuración de registro de este teléfono (vinculación, nombre y número, rostro) y desactivar la vinculación en el servidor? Se borrarán la vinculación y los datos del rostro de este teléfono, y habrá que vincular de nuevo para registrar.',
+      resetCancel: 'Cancelar', resetOk: 'Borrar', resetWorking: 'Borrando…', resetDoneLocal: 'Se borraron los datos locales de este teléfono. No se pudo desactivar la vinculación en el servidor esta vez. Avise a su gerente.',
       resetDoneBound: 'Se borraron los datos de este teléfono y la vinculación en el servidor quedó desactivada. Vincule de nuevo.', resetDoneNone: 'Ningún empleado está vinculado a este teléfono en el servidor. Se borraron los datos locales del teléfono.',
       pickTitle: 'Elija la tienda para registrar', pickText: 'Este sitio de prueba no comprueba la ubicación. Elija la tienda de este registro. El registro se guarda en el Check-in Record real.',
       pickChange: 'Cambiar tienda', pickPending: 'Primero elija una tienda',
@@ -3091,6 +3091,27 @@
     try { [PROFILE_KEY, SCAN_KEY, FACEID_KEY, 'wwd-clock-reenroll', 'wwd-clock-consent-v1'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e2) {}
     return p;
   }
+  /** c26：刪掉整個 IndexedDB 資料庫 wwd-clock-device（綁定、姓名工號、臉部資料都在裡面）。最多等 4 秒；失敗或被擋都不丟錯（呼叫端另外已清過裡面的紀錄）。 */
+  function deleteDeviceDb() {
+    return new Promise(function (resolve) {
+      var idb = null; try { idb = window.indexedDB; } catch (e) { idb = null; }
+      if (!idb || typeof idb.deleteDatabase !== 'function') { resolve(false); return; }
+      var done = false, fin = function (v) { if (done) return; done = true; clearTimeout(timer); resolve(v); };
+      var timer = setTimeout(function () { fin(false); }, 4000);
+      try {
+        var rq = idb.deleteDatabase(DEVICE_DB);
+        rq.onsuccess = function () { fin(true); };
+        rq.onerror = function () { fin(false); };
+        rq.onblocked = function () {};
+      } catch (e2) { fin(false); }
+    });
+  }
+  /** c26：「清除這支手機的資料」用。先清裡面的紀錄與 localStorage，再刪整個資料庫；任何一步失敗都繼續，不丟錯。 */
+  function wipeLocalAll() {
+    return clearLocalDevice().then(function () { return deleteDeviceDb(); }).then(function () {
+      try { [LAST_KEY, PUNCH_KEY].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    }, function () {});
+  }
   function bindSetMsg(text, kind) { var el = $('bind-msg'); el.textContent = text || ''; el.className = 'bind-msg' + (kind ? ' ' + kind : ''); }
   function bindResetForm() {
     $('bind-step1').hidden = false; $('bind-step2').hidden = true; $('bind-id').value = ''; bindSetMsg('');
@@ -3173,28 +3194,26 @@
     $('reset-msg').textContent = ''; $('reset-msg').style.color = ''; $('reset-ok').hidden = false; $('reset-modal').hidden = false;
   }
   function closeResetModal() { $('reset-modal').hidden = true; }
+  /** c26：任何手機都可以清除，沒有任何名單或測試模式條件。先盡力讓伺服器把這支手機的綁定改「停用」（失敗、被拒絕、沒網路都不擋），然後一定清本機資料（IndexedDB 整個資料庫＋相關 localStorage）。 */
+  var RESET_SERVER_WAIT_MS = 8000;
   function runReset() {
     if (state.resetBusy) return Promise.resolve();
-    if (!STORE) { $('reset-msg').textContent = t('resetNeedStore'); return Promise.resolve(); }
     state.resetBusy = true; $('reset-msg').style.color = '#335b80'; $('reset-msg').textContent = t('resetWorking');
-    return deviceLoad().then(function (r) {
-      var rec = r.rec;
-      if (!rec) return { res: { ok: true, reset: false } };
-      var payload = { store: STORE.id, deviceId: rec.deviceId, lang: state.lang }, tt = testToken();
-      if (tt) payload.testToken = tt;
-      return server('resetDeviceBinding', payload).then(function (res) { return { res: res }; });
+    return deviceLoad().then(function (r) { return r && r.rec ? r.rec : null; }, function () { return null; }).then(function (rec) {
+      if (!rec || !STORE) return { res: null, hadRec: !!rec };
+      var wait = new Promise(function (resolve) { setTimeout(function () { resolve(null); }, RESET_SERVER_WAIT_MS); });   // 伺服器 8 秒沒回就不等了，直接清本機
+      return Promise.race([server('resetDeviceBinding', { store: STORE.id, deviceId: rec.deviceId, lang: state.lang }), wait]).then(function (res) { return { res: res, hadRec: true }; }, function () { return { res: null, hadRec: true }; });
     }).then(function (o) {
-      var res = o.res;
-      if (res && res.code === 'TEST_TOKEN_INVALID') { testExpired(); $('reset-msg').style.color = ''; $('reset-msg').textContent = res.error || t('testExpired'); return; }
-      if (!(res && res.ok)) { $('reset-msg').style.color = ''; $('reset-msg').textContent = (res && res.error) || t('sendFail'); return; }   
-      return clearLocalDevice().then(function () {
+      var res = o.res, serverOk = !!(res && res.ok);
+      return wipeLocalAll().then(function () {
         state.device = null; state.bound = null; state.enroll = null; state.pending = null; state.pendingDeviceId = ''; state.bindEmp = null; state.punchType = '';
         try { $('result').hidden = true; } catch (e) {}
-        $('reset-msg').style.color = '#14532d'; $('reset-msg').textContent = res.reset ? t('resetDoneBound') : t('resetDoneNone');
+        var key = serverOk ? (res.reset ? 'resetDoneBound' : 'resetDoneNone') : (o.hadRec ? 'resetDoneLocal' : 'resetDoneNone');
+        $('reset-msg').style.color = '#14532d'; $('reset-msg').textContent = t(key);
         $('reset-ok').hidden = true;
         initBinding();
       });
-    }, function (err) { $('reset-msg').style.color = ''; $('reset-msg').textContent = (err && err.message) || t('netFail'); }).then(function () { state.resetBusy = false; });
+    }).then(function () { state.resetBusy = false; }, function () { state.resetBusy = false; });
   }
 
   
@@ -3397,7 +3416,7 @@
   window.wwdClock_ = { describeFile: describe, buildPunchPayload: buildPunchPayload, buildEmployeePayload: buildEmployeePayload, distance: distance,
     haversineM: haversineM, locationPasses: locationPasses, startGate: startGate, runGateCheck: runGateCheck, state: state, isTestMode: isTestMode, exitTestMode: exitTestMode, onReenroll: onRedo, onRedo: onRedo, getProfile: getProfile, applyLang: applyLang, readDeviceLang: readDeviceLang, readSessionLang: readSessionLang, saveDeviceLang: saveDeviceLang, SESSION_LANG_KEY: SESSION_LANG_KEY, LANG_KEY: LANG_KEY, syncDeviceLangFromEnroll: syncDeviceLangFromEnroll, renderLaunchSession: renderLaunchSession, sessionEmployeeLabel: sessionEmployeeLabel,
     MATCH_THRESHOLD: MATCH_THRESHOLD, GPS_RADIUS_M: GPS_RADIUS_M, I18N: I18N,
-    initBinding: initBinding, deviceLoad: deviceLoad, deviceSave: deviceSave, clearLocalDevice: clearLocalDevice, onBindLookup: onBindLookup, onBindYes: onBindYes, runReset: runReset, openResetModal: openResetModal, BIND_STORE_IDS: BIND_STORE_IDS,
+    initBinding: initBinding, deviceLoad: deviceLoad, deviceSave: deviceSave, clearLocalDevice: clearLocalDevice, wipeLocalAll: wipeLocalAll, onBindLookup: onBindLookup, onBindYes: onBindYes, runReset: runReset, openResetModal: openResetModal, BIND_STORE_IDS: BIND_STORE_IDS,
     isTestDomain: isTestDomain, TEST_DOMAIN_HOSTS: TEST_DOMAIN_HOSTS, applyPickedStore: applyPickedStore,
     punchView: punchView, tickClock: tickClock, checkoutOpen: checkoutOpen, todayKey: todayKey, nowMs: nowMs, chicagoParts: chicagoParts, STORE_CLOSING: STORE_CLOSING, BUSINESS_DAY_ROLLOVER_MIN: BUSINESS_DAY_ROLLOVER_MIN,
     onEnrollScan: onEnrollScan, onFaceBack: onFaceBack, localLoad: localLoad, enrollLoad: enrollLoad, enrollSave: enrollSave, FACEID_ENABLED: FACEID_ENABLED,
