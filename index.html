@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c26">
+<meta name="wwd-standalone" content="c27">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c26"></script>
+<script src="config.js?v=c27"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -34,6 +34,7 @@
   label.f { display:block; font-size:14px; color:#4a5868; margin:10px 0 4px; font-weight:600; }
   input[type=text],select { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:9px; background:#fff; font:inherit; font-size:16px; }
   .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .row2.single { grid-template-columns:1fr; }
   .consent { background:#fff8e6; border:1px solid #f0d58a; border-radius:10px; padding:12px; font-size:14px; line-height:1.55; color:#4a3b10; }
   .consent p { margin:0 0 8px; }
   .consent label { display:flex; align-items:center; gap:8px; font-weight:700; cursor:pointer; }
@@ -128,6 +129,7 @@
   .hist-sheet-panel #hist-sheet-close { margin-top:4px; }
   .big-row.single { grid-template-columns:1fr; }
   .big-row.single .big { min-height:130px; font-size:24px; }
+  .punch-note.open-hint { background:#fff4d6; border-color:#e3c25b; color:#5c4100; margin:0 0 12px; }
   .punch-note { margin:12px 0 0; padding:12px; border-radius:12px; background:#eef3f8; border:1px solid #cfdbe7; color:#243b53; font-size:16px; font-weight:700; line-height:1.55; white-space:pre-line; }
   .offline-note { margin:8px 0 0; font-size:12px; color:#8a5a00; }
   .dist-note { margin:6px 0 0; font-size:11px; color:#7a8794; }
@@ -335,6 +337,7 @@
     <p class="resetrow change-store"><button type="button" class="tiny" id="store-change-btn" hidden data-i18n="pickChange">更換店別</button></p>
     <div class="clock" role="timer" aria-live="off"><div class="t" id="live-time">--:--:--</div><div class="d" id="live-date"></div></div>
     <p class="punch-title" id="punch-title"></p>
+    <p class="punch-note open-hint" id="open-hint" hidden></p>
     <div class="details" id="in-details" hidden>
       <h3 id="in-details-title"></h3>
       <dl>
@@ -364,7 +367,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c26 · 2026-12-06</footer>
+<footer id="appVersion">版本 c27 · 2026-12-06</footer>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -398,9 +401,10 @@
     <h2 id="reset-title" data-i18n="resetTitle">清除這支手機的資料</h2>
     <p id="reset-text" data-i18n="resetText">要清除這支手機上的打卡設定（綁定資料、姓名工號、臉部設定），並讓伺服器停用這支手機的綁定嗎？清除後，這支手機的綁定與臉部資料會被刪除，要重新綁定才能打卡。</p>
     <p class="msg" id="reset-msg" role="status"></p>
-    <div class="row2">
+    <div class="row2" id="reset-actions">
       <button type="button" class="btn sec" id="reset-cancel" data-i18n="resetCancel">取消</button>
       <button type="button" class="btn" id="reset-ok" data-i18n="resetOk">清除</button>
+      <button type="button" class="btn" id="reset-done" hidden data-i18n="resetDone">OK</button>
     </div>
   </div>
 </div>
@@ -496,7 +500,7 @@
       bindErrTitle: '無法確認這支手機', bindRetry: '重試', bindStale: '這支手機的綁定已經失效，請讓店裡打卡人員重新幫你綁定。',
       bindSaveFail: '綁定已完成，但這支手機存不下資料。請不要用私密瀏覽，再按一次「是我」。',
       resetBtn: '清除 indexDB', resetTitle: '清除這支手機的資料', resetText: '要清除這支手機上的打卡設定（綁定資料、姓名工號、臉部設定），並讓伺服器停用這支手機的綁定嗎？清除後，這支手機的綁定與臉部資料會被刪除，要重新綁定才能打卡。',
-      resetCancel: '取消', resetOk: '清除', resetWorking: '清除中…', resetDoneLocal: '已清除這支手機上的本機資料。伺服器上的綁定這次沒有改成「停用」，請通知主管。',
+      resetCancel: '取消', resetOk: '清除', resetDone: 'OK', resetWorking: '清除中…', resetFailLocal: '清除沒有完成：這支手機上的資料沒有清乾淨。請按 OK，再重新按一次清除；還是不行請通知主管。', resetDoneLocal: '已清除這支手機上的本機資料。伺服器上的綁定這次沒有改成「停用」，請通知主管。',
       resetDoneBound: '已清除這支手機的資料，伺服器上的綁定已改成「停用」。請重新綁定。', resetDoneNone: '伺服器上這支手機沒有綁定任何員工；已清除這支手機上的本機資料。',
       pickTitle: '請選擇要打卡的店', pickText: '這個測試網址不檢查位置。請選這次要打卡的店。打卡會寫進正式的打卡紀錄。',
       pickChange: '更換店別', pickPending: '請先選擇要打卡的店',
@@ -571,7 +575,7 @@
       bindErrTitle: 'Could not check this phone', bindRetry: 'Retry', bindStale: 'This phone\'s binding is no longer active. Please ask the store\'s check-in staff to bind it again.',
       bindSaveFail: 'The binding was saved, but this phone could not store the data. Do not use private browsing, then tap "This is me" again.',
       resetBtn: 'Clear indexDB', resetTitle: 'Clear this phone\'s data', resetText: 'Clear the check-in setup on this phone (binding data, name and ID, face setup) and have the server mark this phone\'s binding as disabled? This phone\'s binding and face data will be erased, and you must bind again to punch.',
-      resetCancel: 'Cancel', resetOk: 'Clear', resetWorking: 'Clearing…', resetDoneLocal: 'Local data on this phone was cleared. The binding on the server could not be disabled this time. Please tell your manager.',
+      resetCancel: 'Cancel', resetOk: 'Clear', resetDone: 'OK', resetWorking: 'Clearing…', resetFailLocal: 'The clear did not finish: data on this phone was not fully erased. Tap OK and try clearing again; if it still fails, tell your manager.', resetDoneLocal: 'Local data on this phone was cleared. The binding on the server could not be disabled this time. Please tell your manager.',
       resetDoneBound: 'This phone\'s data was cleared and the binding on the server is now disabled. Please bind again.', resetDoneNone: 'No employee is bound to this phone on the server. Local data on this phone was cleared.',
       pickTitle: 'Choose the store to clock in', pickText: 'This test website does not check your location. Choose the store for this punch. The punch is saved to the real Check-in Record.',
       pickChange: 'Change store', pickPending: 'Please choose a store first',
@@ -646,7 +650,7 @@
       bindErrTitle: 'No se pudo revisar este teléfono', bindRetry: 'Reintentar', bindStale: 'La vinculación de este teléfono ya no está activa. Pida al personal de registro que lo vincule de nuevo.',
       bindSaveFail: 'La vinculación se guardó, pero este teléfono no pudo guardar los datos. No use navegación privada y toque "Soy yo" otra vez.',
       resetBtn: 'Borrar indexDB', resetTitle: 'Borrar los datos de este teléfono', resetText: '¿Borrar la configuración de registro de este teléfono (vinculación, nombre y número, rostro) y desactivar la vinculación en el servidor? Se borrarán la vinculación y los datos del rostro de este teléfono, y habrá que vincular de nuevo para registrar.',
-      resetCancel: 'Cancelar', resetOk: 'Borrar', resetWorking: 'Borrando…', resetDoneLocal: 'Se borraron los datos locales de este teléfono. No se pudo desactivar la vinculación en el servidor esta vez. Avise a su gerente.',
+      resetCancel: 'Cancelar', resetOk: 'Borrar', resetDone: 'OK', resetWorking: 'Borrando…', resetFailLocal: 'El borrado no terminó: los datos de este teléfono no se borraron por completo. Toque OK e intente de nuevo; si sigue fallando, avise a su gerente.', resetDoneLocal: 'Se borraron los datos locales de este teléfono. No se pudo desactivar la vinculación en el servidor esta vez. Avise a su gerente.',
       resetDoneBound: 'Se borraron los datos de este teléfono y la vinculación en el servidor quedó desactivada. Vincule de nuevo.', resetDoneNone: 'Ningún empleado está vinculado a este teléfono en el servidor. Se borraron los datos locales del teléfono.',
       pickTitle: 'Elija la tienda para registrar', pickText: 'Este sitio de prueba no comprueba la ubicación. Elija la tienda de este registro. El registro se guarda en el Check-in Record real.',
       pickChange: 'Cambiar tienda', pickPending: 'Primero elija una tienda',
@@ -817,6 +821,7 @@
       workLine: '工作 {h} 小時 {m} 分', breakLine: '已扣休息 {b}', breakHour: '{n} 小時', breakMin: '{n} 分',
       punchTitleDone2: '今日已完成', punchTitleLoading: '正在確認今天的打卡狀態…', punchTitleUnknown: '連不上伺服器，無法確認今天的打卡狀態', punchTitleUnknown2: '無法確認今天的打卡狀態',
       unknownNote: '為了避免重複或漏打，沒有確認前不能打卡。請確認網路後重新開啟本頁（會自動重試）。',
+      openHint: '你有一筆 {at} 的上班卡還沒下班，請先打下班卡',
       punchTitleNoRec: '找不到你的上班紀錄', noRecordNote: '找不到你的上班紀錄，所以不能下班。', noRecordOther: '你今天的上班紀錄在另一家店，這家店找不到，所以不能下班。',
       waitNote2: '你今天 {inT} 已上班打卡。\n下班打卡 {from} 開放，現在還不能下班打卡。', confirmNote: '上班紀錄已存到伺服器。要下班時，請在下班時段重新掃 QR 碼或重新開啟本頁。' },
     en: { launchTitle: 'Wu Wei Din Clock-in System', recordTitle: 'Wu Wei Din Clock-in Record', sessType: 'Type', sessTime: 'Time', sessStore: 'Store', sessEmployee: 'Employee', launchIntro: 'Tap the button below to start.', launchBtn: 'Start / 開始打卡', launchNote: 'Done. You can close Safari now.', launchExpired: 'Session expired', launchExpiredHint: 'To punch again, scan the store QR code again.', histTitle: 'Clock-in records {from}–{to}', histDate: 'Date', histIn: 'In', histOut: 'Out', histPending: 'To be filled (待補)', histUnavail: 'Records are temporarily unavailable', histLoading: 'Loading records…', histWd: 'Sun|Mon|Tue|Wed|Thu|Fri|Sat', histBtn: 'Check Record', histClose: 'Close', histPeriod: '{from}–{to}', histTodayTitle: 'Today', histTestTag: 'Test', histHoursUnit: 'h',
@@ -828,6 +833,7 @@
       workLine: 'Worked {h} h {m} min', breakLine: 'Break deducted: {b}', breakHour: '{n} h', breakMin: '{n} min',
       punchTitleDone2: 'Done for today', punchTitleLoading: 'Checking today\'s status…', punchTitleUnknown: 'Cannot reach the server, so today\'s status is unknown', punchTitleUnknown2: 'Today\'s status could not be confirmed',
       unknownNote: 'To avoid a double or missed punch, you cannot punch until this is confirmed. Check your connection and reopen this page (it retries automatically).',
+      openHint: 'You have a check-in from {at} with no check-out yet. Please check out first.',
       punchTitleNoRec: 'No check-in found', noRecordNote: 'No check-in was found for you, so check-out was refused.', noRecordOther: 'Your check-in today is at a different store, so this store cannot find it and check-out was refused.',
       waitNote2: 'You checked in today at {inT}.\nCheck-out opens at {from}. You cannot check out yet.', confirmNote: 'Your check-in is saved on the server. To check out, scan the QR code again or reopen this page during the closing window.' },
     es: { launchTitle: 'Sistema de marcación Wu Wei Din', recordTitle: 'Registro de marcación Wu Wei Din', sessType: 'Tipo', sessTime: 'Hora', sessStore: 'Tienda', sessEmployee: 'Empleado', launchIntro: 'Toque el botón de abajo para empezar.', launchBtn: 'Empezar / Start', launchNote: 'Listo. Ya puede cerrar Safari.', launchExpired: 'Sesión expirada', launchExpiredHint: 'Para marcar de nuevo, escanee otra vez el código QR de la tienda.', histTitle: 'Registros de marcación {from}–{to}', histDate: 'Fecha', histIn: 'Entrada', histOut: 'Salida', histPending: 'Pendiente (待補)', histUnavail: 'Registros no disponibles por ahora', histLoading: 'Cargando registros…', histWd: 'dom|lun|mar|mié|jue|vie|sáb', histBtn: 'Ver registros', histClose: 'Cerrar', histPeriod: '{from}–{to}', histTodayTitle: 'Hoy', histTestTag: 'Prueba', histHoursUnit: 'h',
@@ -839,6 +845,7 @@
       workLine: 'Trabajó {h} h {m} min', breakLine: 'Descanso descontado: {b}', breakHour: '{n} h', breakMin: '{n} min',
       punchTitleDone2: 'Listo por hoy', punchTitleLoading: 'Comprobando el estado de hoy…', punchTitleUnknown: 'Sin conexión con el servidor; no se sabe el estado de hoy', punchTitleUnknown2: 'No se pudo confirmar el estado de hoy',
       unknownNote: 'Para evitar una marca doble u omitida, no puede marcar hasta confirmarlo. Revise su conexión y vuelva a abrir esta página (reintenta sola).',
+      openHint: 'Tiene una entrada del {at} sin salida todavía. Marque primero la salida.',
       punchTitleNoRec: 'No se encontró su entrada', noRecordNote: 'No se encontró su entrada, por eso se rechazó la salida.', noRecordOther: 'Su entrada de hoy es en otra tienda; esta tienda no la encuentra y se rechazó la salida.',
       waitNote2: 'Marcó entrada hoy a las {inT}.\nLa salida se abre a las {from}. Todavía no puede marcar salida.', confirmNote: 'Su entrada está guardada en el servidor. Para marcar salida, escanee el QR otra vez o abra esta página en el horario de cierre.' }
   };
@@ -1380,9 +1387,14 @@
     else if (state.completed && state.completed.key === key) { mode = 'done'; ci = state.completed.checkin; co = state.completed.checkout; work = state.completed.work; }
     else if (!td) mode = (state.todayErr && state.todayErrKey === key) ? 'unknown' : 'loading';
     else if (td.today === 'done') { mode = 'done'; ci = td.checkin; co = td.checkout; work = td.work; }
-    else if (td.today === 'in') { ci = td.checkin; mode = (w.open ? 'checkout' : ((state.justIn && state.justIn === key) ? 'confirm' : 'wait')); }
+    else if (td.today === 'in') { ci = td.checkin; mode = (w.open || td.openFromEarlier) ? 'checkout' : ((state.justIn && state.justIn === key) ? 'confirm' : 'wait'); }   // c27：前一天（或跨換日）還沒下班的上班 → 不管現在是不是收班時段，一律下班打卡
     else mode = td.otherStore ? 'norecord' : 'checkin';
-    return { mode: mode, inT: ci ? ci.time : '', outT: co ? co.time : '', from: w.from, ci: ci, co: co, work: work, other: !!(td && td.otherStore) };
+    return { mode: mode, inT: ci ? ci.time : '', outT: co ? co.time : '', from: w.from, ci: ci, co: co, work: work, other: !!(td && td.otherStore), early: !!(td && td.today === 'in' && td.openFromEarlier && mode === 'checkout') };
+  }
+  /** c27：未下班那筆上班的「月/日 時:分」（例：12/05 20:08），給提示用。 */
+  function openAtText(ci) {
+    var m = /^\d{4}-(\d{2})-(\d{2})$/.exec(String(ci && ci.date || ''));
+    return (m ? m[1] + '/' + m[2] + ' ' : '') + String(ci && ci.time || '').slice(0, 5);
   }
   function viewKeyOf(p) { var v = punchView(p); return v.mode + '|' + v.inT + '|' + v.outT; }
   function defaultType() { var p = getProfile(); return (p && punchView(p).mode === 'checkout') ? '下班' : '上班'; }
@@ -1425,6 +1437,14 @@
   function refreshToday() { state.todayFor = ''; state.todayDirty = state.todayLoading; ensureToday(getProfile()); }
   
   function onPunchRefused(p, type, out) {
+    // c27：伺服器說「已經上班了」（ALREADY_IN）→ 直接把畫面切到下班（用伺服器回的那筆上班），不再等一次重新載入，也不會停在「上班打卡」。
+    if (type === '上班' && out && out.code === 'ALREADY_IN' && out.checkin && out.checkin.time) {
+      var k = todayLoadKey(p);
+      state.refusal = false; state.todayErr = ''; state.todayErrKey = '';
+      state.today = { ok: true, today: 'in', employeeId: p.employeeId, checkin: out.checkin, openFromEarlier: !!out.openFromEarlier };
+      state.todayFor = k; state.completed = null; paint();
+      return;
+    }
     if (type === '下班' && out && (out.code === 'NO_CHECKIN' || out.code === 'NO_CHECKIN_TODAY')) { state.refusal = true; state.refusalFor = todayLoadKey(p); }
     refreshToday();
   }
@@ -2767,6 +2787,7 @@
         ex.classList.toggle('single', !showHist);
       }
       $('punch-title').textContent = t({ checkin: 'punchTitleIn', checkout: 'punchTitleOut', wait: 'punchTitleWait', confirm: 'punchTitleWait', done: 'punchTitleDone2', loading: 'punchTitleLoading', unknown: (state.todayErrKind === 'server' ? 'punchTitleUnknown2' : 'punchTitleUnknown'), norecord: 'punchTitleNoRec' }[v.mode]);
+      var oh = $('open-hint'); oh.hidden = !v.early; oh.textContent = v.early ? t('openHint', { at: openAtText(v.ci) }) : '';
       paintDetails(p, v);
       if (v.mode === 'norecord') { $('result').hidden = true; $('dist-note').hidden = true; }   
       $('punch-row').hidden = !showRow;
@@ -2809,7 +2830,7 @@
     if (fromPaint) return;
     var p = getProfile();
     if (p && state.todayErr && state.todayErrKind === 'net' && !state.todayLoading && Date.now() >= state.todayRetryAt && !$('punch-card').hidden) { state.todayFor = ''; state.todayRetryAt = Date.now() + 10000; ensureToday(p); }   
-    if (p && !$('punch-card').hidden && viewKeyOf(p) !== state.viewKey) { $('result').hidden = true; $('dist-note').hidden = true; paint(); }   
+    if (p && !$('punch-card').hidden && viewKeyOf(p) !== state.viewKey) { $('result').hidden = true; $('dist-note').hidden = true; setStatus(''); paint(); }   
   }
   function nowText() {
     var d = new Date(); function z(n) { return (n < 10 ? '0' : '') + n; }
@@ -2979,7 +3000,7 @@
       try { lsSet('wwd-clock-reenroll', '1'); } catch (e) {}
       state.device = null; state.bound = null; state.enroll = null; state.pending = null; state.pendingDeviceId = ''; state.bindEmp = null; state.punchType = '';
       unlockSetupFields(); setFormGender('');
-      $('result').hidden = true; $('dist-note').hidden = true;
+      clearStaleMessages();
       setStatus(t('redoStart'), 'info');
       initBinding();
     });
@@ -3146,6 +3167,7 @@
       var complete = !!(r.enroll && r.rec && r.rec.employeeId === r.enroll.employeeId);
       function backToSetup(notice) {
         return clearLocalDevice().then(function () {
+          clearStaleMessages();
           state.device = null; state.enroll = null; state.bound = null; state.pending = null; unlockSetupFields(); bindResetForm();
           $('bind-notice').textContent = notice || ''; state.bind = 'need'; state.localReady = true; paint(); return 'need';
         });
@@ -3190,10 +3212,23 @@
   function onBindNo() { bindResetForm(); }
 
   
+  /** c27：動作做完（成功或失敗）後，對話框只留一顆「OK」，按了才關；不再有「取消」（取消只在確認之前出現）。不自動關閉。 */
+  function showResetFinished(good) {
+    var m = $('reset-msg'); m.style.color = good ? '#14532d' : '';   // 成功 = 綠；失敗 = 預設的紅字
+    $('reset-ok').hidden = true; $('reset-cancel').hidden = true; $('reset-done').hidden = false; $('reset-actions').className = 'row2 single';
+  }
   function openResetModal() {
-    $('reset-msg').textContent = ''; $('reset-msg').style.color = ''; $('reset-ok').hidden = false; $('reset-modal').hidden = false;
+    $('reset-msg').textContent = ''; $('reset-msg').style.color = ''; $('reset-ok').hidden = false; $('reset-cancel').hidden = false; $('reset-done').hidden = true; $('reset-actions').className = 'row2'; $('reset-modal').hidden = false;
   }
   function closeResetModal() { $('reset-modal').hidden = true; }
+  /** c27：畫面狀態重設（清除手機、重新設定、退回第一次設定）時，清掉舊的狀態／錯誤訊息（例如上一次打卡被拒絕的紅字）。 */
+  function clearStaleMessages() {
+    try { setStatus(''); } catch (e) {}
+    try { var r = $('result'); r.hidden = true; r.textContent = ''; r.className = 'result'; } catch (e1) {}
+    try { var d = $('dist-note'); d.hidden = true; d.textContent = ''; } catch (e2) {}
+    try { var oh = $('open-hint'); oh.hidden = true; oh.textContent = ''; } catch (e3) {}
+    try { bindSetMsg('', ''); } catch (e4) {}
+  }
   /** c26：任何手機都可以清除，沒有任何名單或測試模式條件。先盡力讓伺服器把這支手機的綁定改「停用」（失敗、被拒絕、沒網路都不擋），然後一定清本機資料（IndexedDB 整個資料庫＋相關 localStorage）。 */
   var RESET_SERVER_WAIT_MS = 8000;
   function runReset() {
@@ -3205,15 +3240,26 @@
       return Promise.race([server('resetDeviceBinding', { store: STORE.id, deviceId: rec.deviceId, lang: state.lang }), wait]).then(function (res) { return { res: res, hadRec: true }; }, function () { return { res: null, hadRec: true }; });
     }).then(function (o) {
       var res = o.res, serverOk = !!(res && res.ok);
-      return wipeLocalAll().then(function () {
+      return wipeLocalAll().then(function () { return localWiped(); }).then(function (wiped) {
+        if (!wiped) {   // 本機沒清乾淨：紅字說明、只留 OK；畫面狀態不動
+          $('reset-msg').textContent = t('resetFailLocal'); showResetFinished(false); return;
+        }
         state.device = null; state.bound = null; state.enroll = null; state.pending = null; state.pendingDeviceId = ''; state.bindEmp = null; state.punchType = '';
-        try { $('result').hidden = true; } catch (e) {}
-        var key = serverOk ? (res.reset ? 'resetDoneBound' : 'resetDoneNone') : (o.hadRec ? 'resetDoneLocal' : 'resetDoneNone');
-        $('reset-msg').style.color = '#14532d'; $('reset-msg').textContent = t(key);
-        $('reset-ok').hidden = true;
+        clearStaleMessages();
+        if (serverOk) { $('reset-msg').textContent = t(res.reset ? 'resetDoneBound' : 'resetDoneNone'); showResetFinished(true); }
+        else if (o.hadRec) { $('reset-msg').textContent = t('resetDoneLocal'); showResetFinished(false); }   // 本機清了，但伺服器沒有改成「停用」→ 紅字
+        else { $('reset-msg').textContent = t('resetDoneNone'); showResetFinished(true); }
         initBinding();
       });
-    }).then(function () { state.resetBusy = false; }, function () { state.resetBusy = false; });
+    }).then(function () { state.resetBusy = false; }, function () { $('reset-msg').textContent = t('resetFailLocal'); showResetFinished(false); state.resetBusy = false; });
+  }
+  /** c27：清完之後再確認一次：IndexedDB 裡沒有綁定紀錄、localStorage 沒有備援紀錄，才算本機清乾淨。 */
+  function localWiped() {
+    return deviceLoad().then(function (r) {
+      var left = !!(r && r.rec);
+      try { if (lsGet(DEVICE_LS_KEY) || lsGet(ENROLL_LS_KEY)) left = true; } catch (e) {}
+      return !left;
+    }, function () { return true; });
   }
 
   
@@ -3409,6 +3455,7 @@
     });
     $('reset-btn').addEventListener('click', openResetModal);
     $('reset-cancel').addEventListener('click', closeResetModal);
+    $('reset-done').addEventListener('click', closeResetModal);
     $('reset-ok').addEventListener('click', function () { runReset(); });
   }
 
